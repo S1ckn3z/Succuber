@@ -1,0 +1,5 @@
+{
+  "flavors": ["forever"],
+  "ignore": ["tests/", ".tools/", "build/", "privat/"],
+  "globals": { "write": ["Succuber"] }
+}

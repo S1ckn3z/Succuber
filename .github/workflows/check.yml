@@ -1,0 +1,49 @@
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  WOWLUA_LS: v1.3.0
+  WOWLUA_LS_SHA256: cccdc944e8486857b4a5466ff33e7034cf10a03b9aab3ebe71f4f9245baa29b8
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: sudo apt-get update -q && sudo apt-get install -qy lua5.1 lua-check
+      - name: Texts are generated from tools/locale.txt
+        run: python3 -I tools/locale.py && git diff --exit-code Succuber/Locales
+      - name: Luacheck
+        run: luacheck Succuber -q
+      - name: Whole addon in the simulated game
+        run: lua5.1 tests/addon_test.lua
+      - name: Package
+        run: python3 tools/release.py
+
+  # Checks every call against the WoW Forever API: https://github.com/TradeSkillMaster/wowlua-ls
+  wow-api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install wowlua-ls
+        run: |
+          curl -fsSL --retry 3 -o wowlua_ls "https://github.com/TradeSkillMaster/wowlua-ls/releases/download/$WOWLUA_LS/wowlua_ls-x86_64-unknown-linux-gnu"
+          echo "$WOWLUA_LS_SHA256  wowlua_ls" | sha256sum -c
+          chmod +x wowlua_ls
+      - name: WoW API check
+        run: ./wowlua_ls check .
+      - name: Every game function exists in the current Forever interface code
+        run: |
+          git clone -q --depth 1 --branch forever https://github.com/Gethe/wow-ui-source "$RUNNER_TEMP/ui"
+          python3 -I tools/apicheck.py "$RUNNER_TEMP/ui/Interface/AddOns"

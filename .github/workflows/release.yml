@@ -13,22 +13,19 @@ permissions:
 concurrency: release
 
 jobs:
+  check:
+    uses: ./.github/workflows/check.yml
+
   release:
+    needs: check
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: sudo apt-get update -q && sudo apt-get install -qy lua5.1 lua-check
       - name: Tag matches the addon version
         if: github.ref_type == 'tag'
         run: |
           grep -qxF "## Version: ${GITHUB_REF_NAME#v}" Succuber/Succuber.toc || { echo "::error::Tag $GITHUB_REF_NAME does not match the version in Succuber.toc"; exit 1; }
-      - name: Check
-        run: |
-          python3 -I tools/locale.py
-          git diff --exit-code Succuber/Locales
-          luacheck Succuber -q
-          lua5.1 tests/addon_test.lua
       - name: Build
         run: python3 tools/release.py
       - name: CurseForge

@@ -32,6 +32,8 @@ sh tools/check.sh         # lint, tests, and text widths in all languages
 python tools/release.py   # builds dist/Succuber-<version>.zip
 ```
 
+Every push runs the same tests on GitHub, plus two checks against the WoW Forever API: [wowlua-ls](https://github.com/TradeSkillMaster/wowlua-ls) and `tools/apicheck.py`. Only the text widths are checked locally.
+
 ### Release
 
 1. Raise the version in `Succuber/Core.lua` and `Succuber/Succuber.toc`, and add a section to `CHANGELOG.md`.
