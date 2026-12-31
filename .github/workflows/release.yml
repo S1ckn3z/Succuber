@@ -21,7 +21,8 @@ jobs:
       - run: sudo apt-get update -q && sudo apt-get install -qy lua5.1 lua-check
       - name: Tag matches the addon version
         if: github.ref_type == 'tag'
-        run: grep -qxF "## Version: ${GITHUB_REF_NAME#v}" Succuber/Succuber.toc || { echo "::error::Tag $GITHUB_REF_NAME does not match the version in Succuber.toc"; exit 1; }
+        run: |
+          grep -qxF "## Version: ${GITHUB_REF_NAME#v}" Succuber/Succuber.toc || { echo "::error::Tag $GITHUB_REF_NAME does not match the version in Succuber.toc"; exit 1; }
       - name: Check
         run: |
           python3 -I tools/locale.py
