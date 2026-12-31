@@ -1,4 +1,4 @@
--- Anfragen aus dem Chat, für Fahrgäste ohne das Addon. Ab Werk aus. Es wird nur gelesen und gefragt: Ohne Klick passiert nichts.
+-- Requests from chat, for riders without the addon. Off by default. It only reads and asks: nothing happens without a click.
 local _, ns = ...
 local Chat = {}
 ns.Chat = Chat
@@ -17,7 +17,7 @@ local NOFOOD = set("essence elemental elementar breath breathing walking fish fi
 local LOCK = set("lockpick lockpicking lockpicker lockbox lockboxes unlock schlossknacken crochetage crocheter ganzua")
 local KOREAN = { summon = "소환", portal = "차원문", food = "음식", lock = "자물쇠" }
 
--- Gibt Dienst und Ziel zurück, oder nil, wenn es keine Anfrage an diesen Fahrer ist.
+-- Returns the service and the destination, or nil if this is not a request for this driver.
 function Chat.Parse(text, whisper)
 	text = text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|H.-|h.-|h", " ")
 	text = ns.Places.Fold(text):lower()
@@ -36,7 +36,7 @@ function Chat.Parse(text, whisper)
 	for svc, k in pairs(KOREAN) do if text:find(k, 1, true) then has[svc == "portal" and "port" or svc] = true end end
 	if not (has.ask or whisper or text:find("?", 1, true)) then return nil end
 
-	-- Orte im Text: "von X nach Y" zählt Y, ohne Wörtchen davor der letzte. Wer drei Orte aufzählt, macht Werbung.
+	-- Places in the text: in "from X to Y" Y counts, without such a word the last one. Whoever lists three places is advertising.
 	local dest, sure, seen, n, i, row = nil, false, {}, 0, 1, false
 	while i <= #w do
 		local step, found = 1, false
@@ -44,7 +44,7 @@ function Chat.Parse(text, whisper)
 			local name = table.concat(w, " ", i, i + len - 1)
 			local before, after = w[i - 1] or "", w[i + len] or ""
 			local place = ns.Places.Exact(name)
-			-- Kürzel mit zwei Buchstaben sind oft gewöhnliche Wörter ("if").
+			-- Two-letter abbreviations are often ordinary words ("if").
 			if place and #name <= 2 and not (row or TO[before] or PORT[before] or SUMMON[before] or ASK[before] or FROM[before] or PORT[after] or SUMMON[after]) then place = nil end
 			if place then
 				if not seen[place.id] then seen[place.id], n = true, n + 1 end

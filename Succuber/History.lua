@@ -1,4 +1,4 @@
--- Verlauf: die letzten 200 Fahrten. Das Spiel speichert erst beim Abmelden, deshalb zählen wir Ungesichertes mit.
+-- History: the last 200 rides. The game only saves on logout, so we also count what is not saved yet.
 local _, ns = ...
 local History = { unsaved = 0 }
 ns.History = History
@@ -10,13 +10,13 @@ function History.Add(e)
 	ns.Fire("HISTORY")
 	if History.unsaved % 15 == 0 then ns.Toast(ns.T("TOAST_UNSAVED", History.unsaved), ns.L.BTN_RELOAD, ReloadUI) end
 end
--- Beginn des Tages, zu dem ein Zeitpunkt gehört
+-- Start of the day a point in time belongs to
 function History.Midnight(t)
 	local d = date("*t", t)
 	return t - d.hour * 3600 - d.min * 60 - d.sec
 end
 function History.Today(role) return History.Sum(role, History.Midnight(time())) end
--- Der Verlauf mit einer Kopfzeile je Tag: { day, earned, driven, spent, taken }
+-- The history with one header row per day: { day, earned, driven, spent, taken }
 function History.Days()
 	local out, head = {}, nil
 	for _, e in ipairs(ns.db.history) do

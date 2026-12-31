@@ -1,6 +1,6 @@
-"""Listen aus tests/draw.lua zu Bildern zeichnen und Textbreiten prüfen.
-python tools/draw.py <ordner> widths   schreibt die Buchstabenbreiten der Schrift
-python tools/draw.py <ordner> [sprache] zeichnet die Listen (doppelte Auflösung)"""
+"""Draw the lists from tests/draw.lua as pictures and check text widths.
+python tools/draw.py <folder> widths      writes the character widths of the font
+python tools/draw.py <folder> [language]  draws the lists (double resolution)"""
 import glob, os, re, sys
 from PIL import Image, ImageChops, ImageDraw, ImageFont
 Z = 2
@@ -86,6 +86,6 @@ for f in sorted(glob.glob(D + "/" + ONLY + "*.txt")):
     x0, y0, x1, y1 = [round(g(r[i] for r in roots)) for i, g in ((0, min), (1, min), (2, max), (3, max))]
     im.crop((x0, y0, x1, y1)).save(f[:-3] + "png")
     bad += len(warn)
-    if warn: print(os.path.basename(f), "ZU BREIT:", *warn, sep="\n   ")
-print(bad, "Texte zu breit")
+    if warn: print(os.path.basename(f), "TOO WIDE:", *warn, sep="\n   ")
+print(bad, "texts too wide")
 sys.exit(bad > 0)

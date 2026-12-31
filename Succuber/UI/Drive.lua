@@ -1,4 +1,4 @@
--- Fahren: oben Kasse und Preise, darunter die Schlange, unten der große Knopf.
+-- Driving: earnings and prices at the top, the queue below, the big button at the bottom.
 local _, ns = ...
 local T = ns.Theme
 local p
@@ -58,7 +58,7 @@ local function make(f)
 	p.digits.text:ClearAllPoints()
 	p.digits.text:SetPoint("RIGHT")
 	p.digits.text:SetJustifyH("RIGHT")
-	-- Je Dienst: Schalter und Preis
+	-- Per service: switch and price
 	p.prices = {}
 	for i, svc in ipairs(services) do
 		local row = CreateFrame("Frame", nil, f)

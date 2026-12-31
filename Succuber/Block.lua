@@ -1,4 +1,4 @@
--- Eigene Sperrliste und Notizen. Beides bleibt auf dem eigenen Rechner und wird nie verschickt.
+-- The player's own block list and notes. Both stay on this computer and are never sent.
 local _, ns = ...
 local Block = {}
 ns.Block = Block

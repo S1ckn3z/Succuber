@@ -1,8 +1,8 @@
--- Taxis auf der Weltkarte: ein Symbol je Ort, an dem gerade jemand anbietet. Klick öffnet die Buchung dorthin.
+-- Taxis on the world map: one icon per place where someone is offering right now. A click opens the booking to it.
 local _, ns = ...
 local pins, layer = {}, nil
 
--- Position eines Orts auf einer übergeordneten Karte
+-- Position of a place on a parent map
 local function project(place, map)
 	if place.map == map then return place.x, place.y end
 	local cont, world = ns.Call(C_Map.GetWorldPosFromMapPos, place.map, CreateVector2D(place.x, place.y))
@@ -72,7 +72,7 @@ ns.Listen("READY", function()
 	layer = CreateFrame("Frame", nil, canvas)
 	layer:SetAllPoints()
 	layer:SetFrameLevel(2000)
-	-- Die Karte hat eigene Größen: Symbole bleiben beim Zoomen gleich groß.
+	-- The map has sizes of its own: icons stay the same size when zooming.
 	local since, last = 0, nil
 	layer:SetScript("OnUpdate", function(_, dt)
 		since = since + dt

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Alle Ansichten in allen Sprachen zeichnen, je Sprache nebeneinander. Aufruf: tools/views.sh <ordner>
+# Draw all views in all languages, one process per language. Usage: tools/views.sh <folder>
 cd "$(dirname "$0")/.." || exit 1
 export PYTHONIOENCODING=utf-8
 python tools/draw.py "$1" widths || exit 1

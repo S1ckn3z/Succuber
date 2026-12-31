@@ -1,7 +1,7 @@
--- Taxi in der Nähe: Portale, Essen und Schlösser gibt es nur beim Treffen. Steht jemand etwa eine Minute entfernt, kommt ein Hinweis.
+-- Taxi nearby: portals, food and lockpicking only work face to face. If someone is about a minute away, a hint appears.
 local _, ns = ...
-local CLOSE, FRESH = 60, 300 -- s Fußweg, s Alter der Meldung
-local GAP, AGAIN = 300, 1800 -- s zwischen zwei Hinweisen, s bis zum nächsten für dieselbe Person
+local CLOSE, FRESH = 60, 300 -- s of walking, s since the report
+local GAP, AGAIN = 300, 1800 -- s between two hints, s until the next one for the same person
 local told, last = {}, -1e9
 
 local function quiet()
@@ -10,7 +10,7 @@ local function quiet()
 end
 ns.Every(10, function()
 	if not ns.ready or not ns.Get("near") then return end
-	-- Ohne Kanal hört man niemanden: Dieser eine bleibt offen, solange der Hinweis eingeschaltet ist.
+	-- Without a channel you hear nobody: this one stays open as long as the hint is switched on.
 	ns.Channels.Need("own")
 	local now = GetTime()
 	if quiet() or now - last < GAP then return end

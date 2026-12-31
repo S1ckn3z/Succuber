@@ -1,14 +1,14 @@
--- Das Handy: Gehäuse mit Hörnern, Statusleiste, Kopf, Inhalt und App-Leiste.
+-- The phone: case with horns, status bar, header, content and app bar.
 local _, ns = ...
 local T = ns.Theme
 local Window = { pages = {}, W = 330, H = 640 }
 ns.Window = Window
 local f
-local EDGE = 12 -- Rand des Gehäuses um den Bildschirm
+local EDGE = 12 -- Edge of the case around the screen
 local TABS = { { "ride", "TAB_RIDE", "pin" }, { "services", "TAB_SERVICES", "mug" }, { "drive", "TAB_DRIVE", "wheel" },
 	{ "history", "TAB_HISTORY", "receipt" }, { "settings", "TAB_SETTINGS", "gear" } }
 
--- Empfang: 0 kein Kanal, 1 beigetreten, 2 der Kanal lebt, 3 Fahrer gehört, 4 viele Fahrer
+-- Signal: 0 no channel, 1 joined, 2 the channel is alive, 3 driver heard, 4 many drivers
 local function signal()
 	local home, n = ns.Channels.Home("open"), ns.Directory.OpenCount()
 	return n >= 5 and 4 or n > 0 and 3 or home and home.echoAt and 2 or home and home.inAt and 1 or 0
@@ -47,7 +47,7 @@ local function build()
 	local c = T.Checker(f, 8)
 	c:SetPoint("TOPLEFT", EDGE, -EDGE - 62)
 	c:SetPoint("TOPRIGHT", -EDGE, -EDGE - 62)
-	-- Das Gehäuse liegt über allem und hat ein Loch mit runden Ecken. Es nimmt keine Klicks an.
+	-- The case lies on top of everything and has a hole with round corners. It takes no clicks.
 	local case = CreateFrame("Frame", nil, f)
 	case:SetPoint("TOPLEFT", 0, 40)
 	case:SetPoint("BOTTOMRIGHT")
@@ -55,7 +55,7 @@ local function build()
 	local shell = case:CreateTexture(nil, "ARTWORK")
 	shell:SetAllPoints()
 	shell:SetTexture(T.ART .. "phone.tga")
-	-- Statusleiste
+	-- Status bar
 	f.clock = T.Text(f, 13, "ink", true)
 	f.clock:SetPoint("TOPLEFT", 36, -18)
 	f.bars = {}
@@ -65,7 +65,7 @@ local function build()
 		bar:SetPoint("BOTTOMLEFT", f, "TOPRIGHT", -62 + (i - 1) * 6, -31)
 		f.bars[i] = bar
 	end
-	-- Kopf
+	-- Header
 	local cap = T.Icon(f, "cap", 30, "red")
 	cap:SetPoint("TOPLEFT", 24, -40)
 	local name = T.Text(f, 25, "ink", true)
@@ -74,7 +74,7 @@ local function build()
 	f.count = T.Text(f, 14, "ink", false, "RIGHT")
 	f.count:SetPoint("TOPRIGHT", -56, -47)
 	f.count:SetWidth(118)
-	-- Der Schließen-Knopf ist ein eigener, einfacher Knopf ganz oben: Er geht immer, auch wenn sonst etwas hakt.
+	-- The close button is a separate, simple button at the very top: it always works, even if something else is stuck.
 	local x = CreateFrame("Button", nil, f)
 	x:SetSize(32, 32)
 	x:SetPoint("TOPRIGHT", -20, -39)
@@ -84,7 +84,7 @@ local function build()
 	x.label:SetText("×")
 	x:SetScript("OnClick", function() f:Hide() end)
 	f.close = x
-	-- App-Leiste
+	-- App bar
 	local bar = T.Fill(f, "night", "BORDER")
 	bar:SetPoint("BOTTOMLEFT", EDGE, EDGE)
 	bar:SetPoint("BOTTOMRIGHT", -EDGE, EDGE)

@@ -1,30 +1,30 @@
--- Kanäle: je Netz ein versteckter Chatkanal pro Fraktion. Betreten nur, solange er gebraucht wird.
+-- Channels: one hidden chat channel per network and faction. Joined only while it is needed.
 --
--- Ein voller Kanal sieht im Spiel ganz normal aus: Man ist "beigetreten", bekommt aber nichts. Deshalb zählt nur der Beweis:
--- Die eigene Nachricht muss zurückkommen. Bleibt sie aus, ist der Name stumm und der nächste ist dran.
--- Fahrer verteilen sich dadurch auf mehrere Namen. Wer noch wenige Fahrer kennt, schaut nacheinander auch in die anderen hinein.
+-- A full channel looks perfectly normal in the game: you have "joined" but receive nothing. So only proof counts:
+-- our own message has to come back. If it does not, the name is mute and the next one gets its turn.
+-- This spreads drivers over several names. Whoever knows only a few drivers also looks into the other names one by one.
 local _, ns = ...
 local Channels = { state = {}, held = {}, looks = 0, echoes = 0 }
 ns.Channels = Channels
-local held = Channels.held -- kleingeschriebener Name -> { id, name, role = home | look | post, joinAt, inAt, askAt, sentAt, echoAt, miss, heard }
-local bad = {} -- kleingeschriebener Name -> bis wann er übergangen wird
-local seen = {} -- kleingeschriebener Name -> wann zuletzt hineingeschaut
+local held = Channels.held -- lower-case name -> { id, name, role = home | look | post, joinAt, inAt, askAt, sentAt, echoAt, miss, heard }
+local bad = {} -- lower-case name -> skipped until when
+local seen = {} -- lower-case name -> when we last looked in
 local WORDS = { "Ride", "Lift", "Road", "Trip", "Fare", "Route", "Wheel", "Lane", "Mile", "Path", "Hop", "Way" }
 local WALK = { open = 12, own = 4 }
-local ECHO, ANSWER, JOIN = 6, 5, 6 -- s: Echo, Antworten, Beitritt
-local BAD, AGAIN = 600, 240 -- s: stummer Name, derselbe Name noch einmal
-local RETRY = 30 -- s: Die ersten Namen lassen einen oft kurz darauf doch hinein: nach 30 s, dann jedes Mal doppelt so lange
-local GAME_MAX, KEEP_FREE = 20, 4 -- Plätze des Spiels; so viele bleiben immer für den Spieler frei
+local ECHO, ANSWER, JOIN = 6, 5, 6 -- s: echo, answers, joining
+local BAD, AGAIN = 600, 240 -- s: mute name, the same name again
+local RETRY = 30 -- s: the first names often let you in shortly afterwards: after 30 s, then twice as long each time
+local GAME_MAX, KEEP_FREE = 20, 4 -- Slots the game has; this many always stay free for the player
 local ENOUGH, POSTS, LOOKS = 5, 3, 5
-local REFUSED, DEAD = 1200, 4 -- s: so lange gilt eine Abweisung, auch nach dem Ausloggen; so viele Plätze dürfen Abgewiesene höchstens belegen
+local REFUSED, DEAD = 1200, 4 -- s: how long a refusal counts, even after logging out; refused names may take up at most this many slots
 local fails = {}
-local gone = {} -- kleingeschriebener Name -> { n = Versuche, at = nächster Versuch }: verlassen, steht aber vielleicht noch in der Liste
+local gone = {} -- lower-case name -> { n = attempts, at = next attempt }: left, but maybe still in the list
 
 function Channels.Name(id, n)
 	if id == "own" then return "Succuber" .. ns.faction .. (n > 1 and n or "") end
 	return "Wuber" .. WORDS[(n - 1) % #WORDS + 1] .. ns.faction
 end
--- Die Ausweichnamen des gemeinsamen Netzes: 100 je Tag, der Tag wechselt um 9 Uhr UTC.
+-- The fallback names of the shared network: 100 per day, the day changes at 9:00 UTC.
 local function stop()
 	local day = math.floor(((ns.Call(GetServerTime) or time()) - 32400) / 86400) % 25
 	return "WuberStop" .. ns.faction .. day * 1600 + math.random(100)
@@ -42,20 +42,20 @@ end
 function Channels.Home(id)
 	for _, e in pairs(held) do if e.id == id and e.role == "home" then return e end end
 end
--- Nummer eines Namens, ohne Namen die des eigenen Platzes
+-- Number of a name, without a name that of our own slot
 function Channels.Index(id, name)
 	local e = name and held[name:lower()] or not name and Channels.Home(id)
 	return e and e.inAt and index(e.name) or nil
 end
 function Channels.Ready(id) return Channels.Index(id) ~= nil end
--- Bis wann der Kanal gebraucht wird; danach verlassen wir ihn nach zwei Minuten.
+-- How long the channel is needed; after that we leave it within two minutes.
 function Channels.Need(id) Channels.state[id].want = GetTime() + 120 end
 function Channels.Searching()
 	local h = Channels.Home("open")
 	return not (h and h.echoAt) or Channels.looks < 25 and ns.Directory.OpenCount() < ENOUGH
 end
 
--- Läuft das andere Addon des Netzes mit, gehören ihm dessen Kanäle: nichts verlassen, nichts zusätzlich betreten.
+-- If the network's other addon is running too, its channels belong to it: leave nothing, join nothing extra.
 local function shared() return ns.Call(C_AddOns and C_AddOns.IsAddOnLoaded or IsAddOnLoaded, "Wuber") and true or false end
 local function mayLeave(e) return e.id == "own" or not shared() end
 local function listed()
@@ -82,9 +82,9 @@ local function leave(e, badFor, refused)
 	gone[l] = { n = 0, at = GetTime() + 2 }
 	if mayLeave(e) then ns.Call(LeaveChannelByName, e.name) end
 end
--- Ein abgewiesener Beitritt bleibt bis zum Ausloggen in der Kanalliste stehen und belegt einen Platz. Weder über den Namen noch
--- über die Nummer lässt er sich entfernen (im Spiel geprüft), deshalb merken wir uns Abweisungen und versuchen es dort nicht gleich wieder.
--- Das hier räumt Reste von vor einem /reload auf und verlässt, was beim ersten Mal hängen blieb.
+-- A refused join stays in the channel list until logout and takes up a slot. It cannot be removed by name or
+-- by number (checked in the game), so we remember refusals and do not try again there right away.
+-- This cleans up what is left from before a /reload and leaves whatever got stuck the first time.
 local function sweep(names, now)
 	for _, name in ipairs(names) do
 		local l = name:lower()
@@ -106,7 +106,7 @@ local function join(id, name, role)
 	if gone[name:lower()] or not index(name) then ns.Call(JoinTemporaryChannel or JoinChannelByName, name) end
 end
 
--- Der nächste brauchbare Name der festen Reihe. Sind alle stumm, beginnt sie nach einer Pause von vorn.
+-- The next usable name of the fixed series. If all are mute, it starts over after a pause.
 local function nextHome(id)
 	local s, now = Channels.state[id], GetTime()
 	if (s.restTill or 0) > now then return nil end
@@ -126,7 +126,7 @@ end
 local function nextLook(id)
 	local now, s = GetTime(), Channels.state[id]
 	s.turn = (s.turn or 0) + 1
-	-- Erst die ersten Namen der Reihe, dann abwechselnd Ausweichnamen und der Rest.
+	-- First the first names of the series, then fallback names and the rest in turn.
 	for n = 1, dead() < DEAD and WALK[id] or 0 do
 		local name = Channels.Name(id, n)
 		if free(name:lower(), now) and (n <= 6 or s.turn % 2 == 0) then return name end
@@ -144,7 +144,7 @@ local function count(id, role)
 	for _, e in pairs(held) do if e.id == id and e.role == role then n = n + 1 end end
 	return n
 end
--- Ein Schritt für einen Namen, in dem wir sind oder sein wollen
+-- One step for a name we are in or want to be in
 local function step(e, now)
 	if not e.inAt then
 		if index(e.name) then
@@ -156,19 +156,19 @@ local function step(e, now)
 		end
 		return
 	end
-	if not index(e.name) then held[e.name:lower()] = nil return end -- hinausgeflogen
+	if not index(e.name) then held[e.name:lower()] = nil return end -- kicked out
 	if e.role ~= "home" and not e.askAt and now - e.inAt > .4 then
 		e.askAt = now
 		ns.Net.Ask(e.id, e.name)
 	end
 	if e.sentAt and now - e.sentAt > ECHO then
-		-- Kein Echo. Ein bewährter Kanal darf einmal schweigen, denn eine einzelne Nachricht kann verloren gehen.
+		-- No echo. A proven channel may be silent once, because a single message can get lost.
 		e.sentAt, e.miss = nil, e.miss + 1
 		if not e.echoAt or e.miss >= 2 then return leave(e, BAD) end
 	end
 	if e.role == "look" and (e.echoAt and now - e.echoAt > ANSWER or now - e.inAt > 20) then
 		local home = Channels.Home(e.id)
-		-- Ist hier mehr los als am eigenen Platz, ziehen wir um. Fahrer bleiben, wo sie gehört werden.
+		-- If there is more going on here than at our own slot, we move. Drivers stay where they are heard.
 		local walk = not e.name:find("Stop") and e.name ~= "WuberNet"
 		if walk and e.echoAt and e.heard > 0 and not ns.Driver.open and (not home or home.heard == 0) then
 			if home then leave(home) end
@@ -195,7 +195,7 @@ local function plan(id, now)
 	local _, total = listed()
 	if total >= GAME_MAX - KEEP_FREE then return end
 	if ns.Driver.open then
-		-- Fahrer stehen zusätzlich an ein paar Ausweichnamen, damit auch die sie finden, denen die ersten Kanäle verschlossen sind.
+		-- Drivers also stand at a few fallback names, so that riders locked out of the first channels find them too.
 		if id == "open" and ns.Driver.Serves("summon") and home.echoAt and count(id, "post") < POSTS then
 			local name = stop()
 			if free(name:lower(), now) then join(id, name, "post") end
@@ -203,13 +203,13 @@ local function plan(id, now)
 		return
 	end
 	if id == "own" then
-		-- Nur für den Hinweis "Taxi in der Nähe" genügt der eigene Platz, ohne Suche.
+		-- For the "taxi nearby" hint alone our own slot is enough, without searching.
 		if home.heard > 0 or now < (s.lookAt or 0) or not (ns.Window.IsOpen() or ns.Rider.Active()) then return end
 		s.lookAt = now + 20
 	else
 		local known = ns.Directory.OpenCount()
 		if known >= 25 or count(id, "look") >= LOOKS or now < (s.lookAt or 0) then return end
-		-- Der eigene Platz bekommt zuerst eine Chance.
+		-- Our own slot gets the first chance.
 		if not home.echoAt and now - home.inAt < 3 then return end
 		s.lookAt = now + ((known >= ENOUGH or Channels.looks > 60) and 20 or 1.5)
 	end
@@ -220,7 +220,7 @@ local function plan(id, now)
 	end
 end
 
--- Meldungen aus dem Netz
+-- Reports from the network
 function Channels.Sent(name, ok)
 	local e = name and held[name:lower()]
 	if not e then return end
@@ -252,7 +252,7 @@ function Channels.Status()
 	return table.concat(out, " ") .. " looks=" .. Channels.looks .. " echo=" .. Channels.echoes
 end
 
--- Ein Passwort oder ein Rauswurf auf einem unserer Namen: weiter zum nächsten, ohne Fenster und ohne Chatzeile.
+-- A password or a kick on one of our names: on to the next one, without a window and without a chat line.
 local function locked(name)
 	if not ours(name) then return end
 	local e = held[name:lower()]
@@ -281,10 +281,10 @@ ns.Listen("READY", function()
 	end
 	ns.Call(ChatFrameUtil and ChatFrameUtil.AddMessageEventFilter or ChatFrame_AddMessageEventFilter, "CHAT_MSG_CHANNEL_NOTICE", quiet)
 	ns.Every(.5, function()
-		-- In Schlachtfeldern sind Kanalbefehle gesperrt.
+		-- Channel commands are blocked in battlegrounds.
 		if ns.InBattle() then return end
 		local now = GetTime()
-		-- Erst nach den Kanälen des Spiels beitreten, sonst rutschen /1 und /2 auf andere Nummern.
+		-- Join only after the game's channels, otherwise /1 and /2 move to other numbers.
 		local names, total = listed()
 		if total == 0 and now - loginAt < 60 then return end
 		if not shared() then sweep(names, now) end

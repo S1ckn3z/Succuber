@@ -1,4 +1,4 @@
--- Buchen: oben Ziel und Angebote (oder der Stand der Fahrt), unten das Bestellblatt mit dem einen großen Knopf.
+-- Booking: destination and offers at the top (or the state of the ride), the order sheet with the one big button at the bottom.
 local _, ns = ...
 local T = ns.Theme
 local Book = {}
@@ -7,7 +7,7 @@ local PAGE = { ride = { "summon" }, services = { "portal", "food", "lock" } }
 local pages = {}
 local STATE_COLOR = { open = "green", busy = "yellow", paused = "dim" }
 
--- ===== Menü auf der rechten Maustaste
+-- ===== Right-click menu
 StaticPopupDialogs.SUCCUBER_NOTE = {
 	text = "%s", button1 = OKAY, button2 = CANCEL, hasEditBox = true, timeout = 0, whileDead = true, hideOnEscape = true,
 	OnShow = function(self, name)
@@ -37,7 +37,7 @@ function Book.Tip(owner, name, lines)
 	GameTooltip:Show()
 end
 
--- Markierung auf der Karte setzen
+-- Set a marker on the map
 function Book.Waypoint(o)
 	if not (o and o.map and o.x) then return end
 	if ns.Call(C_Map.CanSetUserWaypointOnMap, o.map) and UiMapPoint then
@@ -57,19 +57,19 @@ end
 local function call(p)
 	local ok, why = ns.Rider.Book(p.want, p.sel, options(p))
 	if not ok and why == "trial" and p.sel then
-		-- Testkonten dürfen keine Addon-Nachrichten senden: Whisper vorbereiten.
+		-- Trial accounts may not send addon messages: prepare a whisper.
 		local o = ns.Directory.Get(p.svc, p.sel)
 		if o then ns.PrepareWhisper(o.name, ns.T("TRIAL_WHISPER", p.want and p.want.en or o.placeText, ns.Money(o.price, true))) end
 	end
 	if not ok and not ns.Rider.ride then ns.Toast(ns.L["FAIL_" .. (why or "none"):upper()]) end
 end
 
--- ===== Bestellblatt
+-- ===== Order sheet
 local STEPS = { summon = { "asking", "accepted", "grouped", "summoning", "arrived" }, portal = { "asking", "accepted", "grouped", "arrived" },
 	food = { "asking", "accepted", "arrived" }, lock = { "asking", "accepted", "arrived" } }
 local LEVEL = { asking = 1, counter = 1, accepted = 2, invited = 2, grouped = 3, summoning = 4, popup = 4, arrived = 5, done = 9 }
 
--- Treffpunkt, wenn möglich mit Fußweg
+-- Meeting point, with walking time if possible
 local function spot(o)
 	local where, walk = o.place and o.place.label or o.placeText, o.svc ~= "summon" and ns.Places.WalkText(o.walk)
 	return walk and where .. ", " .. walk or where
@@ -132,7 +132,7 @@ local function meter(p)
 			p.undo = function() ns.db.fav[ns.Key(r.driver)] = not fav and r.driver or nil ns.Fire("OFFERS") end
 		elseif trading and due > 0 then
 			local full = (t.gave or 0) >= due
-			-- Gold ins Handelsfenster legen darf in diesem Spiel nur der Spieler selbst.
+			-- In this game only the player may put gold into the trade window.
 			main, mainOn = full and ns.L.BTN_NOW_TRADE or ns.T("BTN_ENTER", ns.Money(due)), false
 			if not full then sub = ns.T("TRADE_HOW", ns.Money(due)) end
 		elseif r.stage == "popup" then
@@ -157,7 +157,7 @@ local function meter(p)
 	p.main:Enable2(mainOn)
 end
 
--- ===== Liste und Stand der Fahrt
+-- ===== List and state of the ride
 local function buildRow(r)
 	r.heart = T.Icon(r, "heart", 13, "glow")
 	r.heart:SetPoint("TOPLEFT", 12, -10)
@@ -279,7 +279,7 @@ local function stepper(p, parent, x)
 	plus:SetPoint("LEFT", x + 58, 0)
 end
 
-local WIDE = 282 -- nutzbare Breite des Bildschirms
+local WIDE = 282 -- usable width of the screen
 local function make(id, f)
 	local p = { id = id, svc = PAGE[id][1], count = 1, what = "both", counts = {} }
 	pages[id] = p
@@ -335,7 +335,7 @@ local function make(id, f)
 	p.emptyText:SetWordWrap(true)
 	p.emptyText:SetJustifyV("TOP")
 
-	-- Zielauswahl: liegt über der Liste, rollt mit dem Mausrad. Ohne Eingabe stehen Orte mit freien Fahrern oben.
+	-- Destination picker: lies over the list, scrolls with the mouse wheel. Without input, places with free drivers are on top.
 	if p.edit then
 		local s = CreateFrame("Frame", nil, p.left)
 		p.suggest = s
@@ -360,7 +360,7 @@ local function make(id, f)
 			T.Color(r.side, item.free > 0 and "green" or "dim")
 		end)
 		s.list:SetPoint("TOPLEFT", 4, -6)
-		s:EnableMouseWheel(true) -- auch am Rand nicht die Liste dahinter bewegen
+		s:EnableMouseWheel(true) -- do not move the list behind it, even at the edge
 		s:SetScript("OnMouseWheel", function(_, delta) s.list:Roll(delta) end)
 		s:SetScript("OnShow", function() p.list:Hide() end)
 		s:SetScript("OnHide", function() p.list:Show() end)
@@ -372,7 +372,7 @@ local function make(id, f)
 				items[i] = { place = place, free = free, price = price, at = i }
 			end
 			if typed == "" then
-				-- erst Orte mit freien Fahrern, dann deren Gebiete, dann der Rest
+				-- first places with free drivers, then their zones, then the rest
 				for _, x in ipairs(items) do x.group = x.free == 0 and 3 or x.place.kind == "zone" and 2 or 1 end
 				table.sort(items, function(a, b)
 					if a.group ~= b.group then return a.group < b.group end
@@ -399,7 +399,7 @@ local function make(id, f)
 		p.edit.keep = s
 	end
 
-	-- Stand der Fahrt
+	-- State of the ride
 	p.prog = CreateFrame("Frame", nil, f)
 	p.prog:SetSize(WIDE, 280)
 	p.prog:SetPoint("TOPLEFT", 12, -10)
@@ -426,13 +426,13 @@ local function make(id, f)
 		s.text:SetWidth(232)
 		p.prog.steps[i] = s
 	end
-	-- Das Taxi steht am aktuellen Schritt.
+	-- The taxi stands at the current step.
 	p.prog.taxi = CreateFrame("Frame", nil, p.prog)
 	p.prog.taxi:SetSize(34, 34)
 	p.prog.taxi:SetFrameLevel(p.prog:GetFrameLevel() + 5)
 	T.Icon(p.prog.taxi, "taxi", 34):SetPoint("CENTER")
 
-	-- Bestellblatt
+	-- Order sheet
 	local m = CreateFrame("Frame", nil, f)
 	p.sheet = m
 	m:SetPoint("BOTTOMLEFT")
@@ -468,7 +468,7 @@ end
 ns.Window.Page("ride", function(f) make("ride", f) end, function() Book.Refresh(pages.ride) end)
 ns.Window.Page("services", function(f) make("services", f) end, function() Book.Refresh(pages.services) end)
 
--- Meldungen, falls das Fenster zu ist
+-- Messages in case the window is closed
 ns.Listen("RIDE", function(r)
 	if not r or ns.Window.IsOpen() then return end
 	if r.stage == "counter" then ns.Toast(ns.T("TOAST_COUNTER", r.driver, ns.Money(r.counter)), ns.L.BTN_YES, ns.Rider.TakeCounter)

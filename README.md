@@ -23,8 +23,6 @@ The whole order in which drivers are shown sits in one short file: [Rank.lua](Su
 | `tests/` | The whole addon running in a simulated game with several players |
 | `tools/` | Texts, places, sounds, checks, package |
 
-Code comments are in German.
-
 ### Build and check
 
 You need Python with Pillow, `luacheck`, and Lua 5.1 at `.tools/lua5.1.exe` (or set `LUA`).

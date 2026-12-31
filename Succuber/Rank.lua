@@ -1,14 +1,14 @@
--- DIE REIHENFOLGE DER FAHRER. Hier steht alles, was sie bestimmt, und sonst nirgends.
+-- THE ORDER OF DRIVERS. Everything that decides it is here and nowhere else.
 --
---  1. Deine eigenen Favoriten (die legst nur du selbst fest, sie liegen nur auf deinem Rechner)
---  2. Wer genau am Ziel steht, vor denen in derselben Zone.
---     Bei Portalen, Essen und Schlössern: wer höchstens fünf Minuten Fußweg entfernt ist, vor allen anderen
---  3. Freie Fahrer vor belegten, belegte vor pausierten
---  4. Der niedrigere Preis
---  5. Die kürzere Warteschlange
---  6. Das Los: jede Sitzung neu gemischt, damit niemand dauerhaft oben steht
+--  1. Your own favorites (only you set them, they exist only on your computer)
+--  2. Whoever stands exactly at the destination, before those in the same zone.
+--     For portals, food and lockpicking: whoever is at most five minutes' walk away, before everyone else
+--  3. Free drivers before busy ones, busy ones before those on a break
+--  4. The lower price
+--  5. The shorter queue
+--  6. The draw: reshuffled every session, so that nobody stays on top for good
 --
--- Es gibt keine Namenslisten, keine Abzeichen und keine Codes, die einen Fahrer nach oben bringen.
+-- There are no name lists, no badges and no codes that move a driver up.
 local _, ns = ...
 local Rank = {}
 ns.Rank = Rank
@@ -16,7 +16,7 @@ ns.Rank = Rank
 Rank.salt = math.random(1, 1e6)
 function Rank.Lot(key)
 	local h = Rank.salt
-	-- Das Quadrat mischt richtig durch. Nur malnehmen und addieren ließe ähnliche Namen immer in derselben Folge.
+	-- The square shuffles properly. Only multiplying and adding would always leave similar names in the same order.
 	for i = 1, #key do h = (h * h + h * 33 + key:byte(i) * 7919 + Rank.salt) % 2147483 end
 	return h
 end

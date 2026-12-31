@@ -1,10 +1,10 @@
--- Verbindet das Netz mit Liste, Fahrgast und Fahrer.
+-- Connects the network with the list, the rider and the driver.
 local _, ns = ...
 local Net = { peers = { own = 0, open = 0 } }
 ns.Net = Net
 local Out, Wire = ns.Outbox, ns.Wire
 
--- ===== Fahrer: sich zeigen
+-- ===== Driver: being visible
 local function offerFields(svc)
 	local D = ns.Driver
 	local detail = ""
@@ -19,7 +19,7 @@ local function offerFields(svc)
 end
 local function openFields()
 	local D = ns.Driver
-	-- Felder des gemeinsamen Netzes: Ziel, Karte, x, y, Preis, Dienst, Stand, Gruppe, Plätze, Fraktion, Version, Abzeichen, Schlange, hört Kanal
+	-- Fields of the shared network: destination, map, x, y, price, service, state, group, slots, faction, version, badge, queue, hears channel
 	return D.place and D.place.en or "", D.map or 0, (D.x or 0) * 1000, (D.y or 0) * 1000, ns.GetFor("price", "summon"), "", D.State(),
 		1, math.max(0, ns.Get("maxQueue") - #D.queue), ns.faction, "SU" .. ns.VERSION, "", #D.queue, ns.Channels.Ready("open") and "1" or ""
 end
@@ -37,7 +37,7 @@ local function beacon()
 		Out.Channel("open", nil, "D", "D", openFields())
 	end
 	lastBeacon = GetTime()
-	-- Je mehr Fahrer es gibt, desto seltener meldet sich jeder einzelne.
+	-- The more drivers there are, the less often each one reports.
 	nextBeacon = lastBeacon + math.max(60, math.min(540, ns.Directory.OpenCount() * 3)) + math.random(-8, 8)
 end
 local due
@@ -48,7 +48,7 @@ local function soon()
 end
 ns.Listen("BEACON", soon)
 ns.Listen("SETTING", function(key) if key == "price" or key == "serve" then soon() end end)
--- In der Pause nützt ein Angebot niemandem: nichts Wartendes mehr verschicken.
+-- During a break an offer helps nobody: send nothing that is still waiting.
 ns.Listen("DRIVE", function()
 	if ns.Driver.State() == "paused" then for id in pairs(Wire.NETS) do Out.DropOffers(id) end end
 end)
@@ -58,7 +58,7 @@ ns.Listen("CLOSING", function()
 	Out.Channel("open", nil, "X", "X")
 end)
 
--- ===== Fahrgast: fragen, wer da ist
+-- ===== Rider: asking who is there
 local askedAt, askedIn = { own = -100, open = -100 }, {}
 function Net.Ask(id, name)
 	if id == "own" then Out.Channel("own", name, "Q", "Q") else Out.Channel("open", name, "Q", "Q", "1", "", "", "", "l", "", "SU" .. ns.VERSION, Wire.Id():sub(1, 4)) end
@@ -88,7 +88,7 @@ ns.Every(5, function()
 	if ns.Window and ns.Window.IsOpen() then Net.Look() end
 end)
 
--- ===== Eingang
+-- ===== Incoming
 local answered = {}
 local function answer(id, to)
 	local D = ns.Driver
@@ -115,7 +115,7 @@ function on.O(id, name, f, direct)
 end
 function on.D(id, name, f, direct)
 	if id ~= "open" then return end
-	-- Der Fahrer will nicht gelistet werden.
+	-- The driver does not want to be listed.
 	if f[16] == "0" then return end
 	local map, x, y, price = Wire.Int(f[2], 0, 99999), coord(f[3]), coord(f[4]), Wire.Int(f[5], 0, 1e8)
 	if not price or not STATES[f[7]] or (f[10] ~= "" and f[10] ~= ns.faction) then return end
@@ -124,7 +124,7 @@ function on.D(id, name, f, direct)
 end
 function on.M(id, _, f)
 	if id ~= "open" then return end
-	-- Weitergesagte Liste: Orte in Feld 3, danach Name:Stand:Preis:Alter:Zeichen:Ort
+	-- Passed-on list: places in field 3, then name:state:price:age:mark:place
 	local places = {}
 	for p in (f[3] .. ";"):gmatch("(.-);") do places[#places + 1] = p end
 	for i = 5, math.min(#f, 24) do
@@ -140,11 +140,11 @@ function on.X(_, name) ns.Directory.Drop(name) end
 function on.Q(id, name, _, direct, at)
 	if direct then return answer(id, name) end
 	if at and at.role == "post" then
-		-- An den Ausweichnamen fragen Fahrgäste, die sonst niemanden finden. Andere Fahrer fragen dort nur, ob der Kanal lebt.
+		-- Riders who find nobody else ask at the fallback names. Other drivers only ask there whether the channel is alive.
 		if not ns.Directory.IsDriver(name) then answer(id, name) end
 		return
 	end
-	-- Auf eine öffentliche Frage antworten im Schnitt drei Fahrer, nicht alle.
+	-- On average three drivers answer a public question, not all of them.
 	if math.random() < math.min(1, 3 / math.max(1, ns.Directory.OpenCount())) then
 		ns.After(0.5 + math.random() * 4, function() answer(id, name) end)
 	end
@@ -191,7 +191,7 @@ ns.On("CHAT_MSG_ADDON", function(prefix, text, kind, sender, _, _, number, chann
 	on[what](net.id, sender, f, direct, at)
 end)
 
--- Was gerade üblich ist: der Mittelwert (Median) der aktuellen Angebote.
+-- The going rate: the median of the current offers.
 function Net.UsualPrice(svc)
 	local list = {}
 	for _, o in ipairs((ns.Directory.List(svc))) do list[#list + 1] = o.price end

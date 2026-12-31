@@ -1,12 +1,12 @@
--- Ausgang: sendet sparsam (4 am Stück, danach 1 je Sekunde und Netz) und wiederholt, wenn das Spiel bremst.
+-- Outbox: sends sparingly (4 at once, then 1 per second and network) and retries when the game throttles.
 local _, ns = ...
 local Outbox = { queue = { own = {}, open = {} }, offline = {} }
 ns.Outbox = Outbox
 local BURST, RATE = 4, 1
 local bucket = { own = { n = BURST, at = 0 }, open = { n = BURST, at = 0 } }
 local holdUntil = 0
-local ANSWER = 12 -- s: So lange lohnt eine Antwort an jemanden, der nur nach Fahrern sucht
-local whispered = {} -- Spieler -> wann ihm zuletzt eine Addon-Nachricht geschickt wurde
+local ANSWER = 12 -- s: how long an answer to someone who is only looking for drivers is worth sending
+local whispered = {} -- player -> when an addon message was last sent to them
 
 local function restricted()
 	return ns.Call(IsTrialAccount) or ns.Call(IsVeteranTrialAccount) or ns.Call(IsRestrictedAccount) or false
@@ -39,7 +39,7 @@ local function flush(id)
 					ns.Channels.Sent(m.name or home and home.name, result == nil or result == 0)
 				end
 				if result == 3 or result == 8 or result == 11 then
-					-- 11: Das Spiel sperrt Chat gerade (Kampf, Schlachtfeld). Später noch einmal.
+					-- 11: the game is blocking chat right now (combat, battleground). Try again later.
 					holdUntil = now + (result == 11 and 5 or 2)
 					table.insert(q, 1, m)
 					return
@@ -50,11 +50,11 @@ local function flush(id)
 		end
 	end
 end
--- rank: 1 Fahrt und Abmeldung, 2 Kanal, 3 Antworten an Suchende. Innerhalb eines Rangs bleibt die Reihenfolge.
+-- rank: 1 ride and sign-off, 2 channel, 3 answers to people searching. Order is kept within a rank.
 local function push(id, m, rank)
 	m.rank = rank
 	local q = Outbox.queue[id]
-	-- Eine neuere Meldung derselben Sorte an denselben Empfänger ersetzt die wartende.
+	-- A newer message of the same kind to the same recipient replaces the waiting one.
 	for i, old in ipairs(q) do
 		if m.once and old.once == m.once and old.to == m.to and old.rank == rank then q[i] = m return end
 	end
@@ -64,7 +64,7 @@ local function push(id, m, rank)
 	table.insert(q, i, m)
 	flush(id)
 end
--- name: ein bestimmter Kanal, sonst der eigene Platz im Netz
+-- name: a specific channel, otherwise our own slot in the network
 function Outbox.Channel(id, name, once, kind, ...)
 	local text = ns.Wire.Encode(kind, ...)
 	if text and not restricted() then push(id, { text = text, channel = true, name = name, once = once .. (name or ""), till = GetTime() + 30 }, kind == "X" and 1 or 2) end
@@ -74,7 +74,7 @@ function Outbox.Whisper(id, to, kind, ...)
 	local reply = kind == "D" or kind == "O"
 	if text and to and not restricted() then push(id, { text = text, to = to, till = GetTime() + (reply and ANSWER or 45) }, reply and 3 or 1) end
 end
--- Wartende Antworten verwerfen, weil das Taxi Pause macht oder zu ist; mit all auch die eigenen Aushänge.
+-- Drop waiting answers because the taxi is on a break or closed; with all also our own postings.
 function Outbox.DropOffers(id, all)
 	local q = Outbox.queue[id]
 	for i = #q, 1, -1 do if q[i].rank == 3 or all and q[i].once and q[i].once:find("^[DO]") then table.remove(q, i) end end
@@ -85,7 +85,7 @@ C_Timer.NewTicker(0.5, function()
 	flush("open")
 end)
 
--- "Kein Spieler namens …": so meldet das Spiel, dass jemand offline ist.
+-- "No player named …": this is how the game reports that someone is offline.
 local function missing(text)
 	text = ns.Clean(text)
 	if type(text) ~= "string" or not ERR_CHAT_PLAYER_NOT_FOUND_S then return end
@@ -95,7 +95,7 @@ ns.On("CHAT_MSG_SYSTEM", function(text)
 	local name = missing(text)
 	if name then ns.Fire("OFFLINE", name) end
 end)
--- Die Zeile gehört nicht in den Chat, wenn nur das Addon geschrieben hat. Eigenes Flüstern bleibt unberührt.
+-- The line does not belong in chat if only the addon wrote. The player's own whispers are left alone.
 ns.Listen("READY", function()
 	ns.Call(ChatFrameUtil and ChatFrameUtil.AddMessageEventFilter or ChatFrame_AddMessageEventFilter, "CHAT_MSG_SYSTEM", function(_, _, text)
 		local name = missing(text)

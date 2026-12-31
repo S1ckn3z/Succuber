@@ -1,4 +1,4 @@
--- Das ganze Addon in der nachgestellten Welt. Aufruf: lua5.1 tests/addon_test.lua
+-- The whole addon in the simulated world. Usage: lua5.1 tests/addon_test.lua
 local Mock = assert(loadfile("tests/mock.lua"))()
 math.randomseed(7)
 local G, fails, count = 10000, 0, 0
@@ -7,9 +7,9 @@ local function test(name, fn)
 	local w = Mock.World()
 	local ok, err = xpcall(function() fn(w) end, function(e) return e .. "\n" .. debug.traceback("", 2):sub(1, 700) end)
 	for _, c in ipairs(w.clients) do if ok and c.errors[1] then ok, err = false, c.name .. ": " .. c.errors[1] end end
-	if not ok then fails = fails + 1 print("FEHLER " .. name .. "\n  " .. tostring(err)) end
+	if not ok then fails = fails + 1 print("FAILED " .. name .. "\n  " .. tostring(err)) end
 end
-local function eq(a, b, what) if a ~= b then error((what or "") .. " erwartet " .. tostring(b) .. ", ist " .. tostring(a), 2) end end
+local function eq(a, b, what) if a ~= b then error((what or "") .. " expected " .. tostring(b) .. ", got " .. tostring(a), 2) end end
 local lock = function(w, o) o = o or {} o.class, o.zone, o.x, o.y = o.class or "WARLOCK", o.zone or 1446, o.x or .51, o.y or .29 o.name = o.name or "Morvena Dusk" return Mock.New(w, o) end
 local rider = function(w, o) o = o or {} o.name = o.name or "Karl Grau" o.class = o.class or "WARRIOR" return Mock.New(w, o) end
 local helper = function(w, d, n) local h = Mock.New(w, { name = n, class = "PRIEST", zone = 1446 }) d.group = d.group or { d } table.insert(d.group, h) h.group = d.group return h end
@@ -22,7 +22,7 @@ local function book(r, place, svc, o)
 	return r.ns.Rider.Book(want, first and first.key, o)
 end
 
-test("Ganze Fahrt: buchen, einladen, beschwören, zahlen, verabschieden", function(w)
+test("Whole ride: book, invite, summon, pay, say goodbye", function(w)
 	local d = lock(w) helper(w, d, "Ada Eins") helper(w, d, "Bea Zwei")
 	d.ns.Set("share", 25)
 	local r = rider(w)
@@ -48,12 +48,12 @@ test("Ganze Fahrt: buchen, einladen, beschwören, zahlen, verabschieden", functi
 	eq(#d.ns.Driver.queue, 0) eq(d.ns.Driver.earned, 4 * G)
 	eq(d.ns.db.history[1].price, 4 * G) eq(r.ns.db.history[1].result, "done")
 end)
-test("Fahrt über das gemeinsame Netz", function(w)
+test("Ride over the shared network", function(w)
 	local d, r = lock(w), rider(w)
 	d.ns.Driver.Open()
 	r.ns.Window.Show("ride")
 	Mock.Run(w, 12)
-	-- Eigenes Netz ausblenden, als hätte der Fahrer ein anderes Addon
+	-- Hide our own network, as if the driver had another addon
 	r.ns.Directory.offers = {}
 	for _, m in ipairs(w.sent) do if m.prefix == "WUBER" and m.text:match("^D~") then r:Fire("CHAT_MSG_ADDON", "WUBER", m.text, "CHANNEL", d.name) end end
 	local o = r.ns.Directory.List("summon", r.ns.Places.Exact("gadgetzan"))[1]
@@ -62,11 +62,11 @@ test("Fahrt über das gemeinsame Netz", function(w)
 	Mock.Run(w, 3)
 	eq(r.ns.Rider.ride.stage, "accepted") eq(d.ns.Driver.queue[1].net, "open")
 	for _, m in ipairs(w.sent) do if m.prefix == "WUBER" then
-		assert(not m.text:match("^H"), "eigene Nachrichtenart im gemeinsamen Netz")
-		if m.text:match("^D") then local n = select(2, m.text:gsub("~", "")) assert(n <= 15, "Felder für Codes dürfen nicht belegt sein: " .. m.text) end
+		assert(not m.text:match("^H"), "own message kind in the shared network")
+		if m.text:match("^D") then local n = select(2, m.text:gsub("~", "")) assert(n <= 15, "code fields must be empty: " .. m.text) end
 	end end
 end)
-test("Absage: der nächste Fahrer wird gefragt, nie über dem Höchstpreis", function(w)
+test("Refusal: the next driver is asked, never above the maximum price", function(w)
 	local a, b, c = lock(w, { name = "Aa Eins" }), lock(w, { name = "Bb Zwei" }), lock(w, { name = "Cc Drei" })
 	a.ns.SetFor("price", "summon", 2 * G) b.ns.SetFor("price", "summon", 3 * G) c.ns.SetFor("price", "summon", 90 * G)
 	local r = rider(w)
@@ -84,7 +84,7 @@ test("Absage: der nächste Fahrer wird gefragt, nie über dem Höchstpreis", fun
 	local _, n = r.ns.Directory.List("summon", nil, 20 * G)
 	eq(n.total, 2) eq(n.hidden, 1)
 end)
-test("Schweigender Fahrer: Anfrage bleibt nie hängen und der Bildschirm bleibt stehen", function(w)
+test("Silent driver: a request never hangs and the screen stays", function(w)
 	local d, r = lock(w), rider(w)
 	d.ns.Driver.Open()
 	r.ns.Window.Show("ride") Mock.Run(w, 12)
@@ -98,7 +98,7 @@ test("Schweigender Fahrer: Anfrage bleibt nie hängen und der Bildschirm bleibt 
 	r:Click("Back to list")
 	eq(r.ns.Rider.ride, nil)
 end)
-test("Abgemeldete Fahrer kommen durch Hörensagen nicht zurück", function(w)
+test("Drivers who signed off do not come back through hearsay", function(w)
 	local r = rider(w)
 	local D = r.ns.Directory
 	D.Hear({ net = "open", svc = "summon", name = "Zilla Hex", price = G, state = "open", queue = 0 })
@@ -110,7 +110,7 @@ test("Abgemeldete Fahrer kommen durch Hörensagen nicht zurück", function(w)
 	r:Fire("CHAT_MSG_ADDON", "WUBER", "D~1~Gadgetzan~1446~510~290~40000~~open", "CHANNEL", "Zilla Hex")
 	eq(#D.List("summon"), 2)
 end)
-test("Geheime Werte und Schlachtfeld lösen keine Fehler aus", function(w)
+test("Secret values and battlegrounds raise no errors", function(w)
 	local d, r = lock(w), rider(w)
 	d.ns.Driver.Open() r.ns.Window.Show("ride")
 	Mock.Run(w, 10)
@@ -122,7 +122,7 @@ test("Geheime Werte und Schlachtfeld lösen keine Fehler aus", function(w)
 	Mock.Run(w, 150)
 	eq(#r.errors, 0)
 end)
-test("Chatsperre: Nachrichten warten und gehen danach raus", function(w)
+test("Chat lockdown: messages wait and go out afterwards", function(w)
 	local d, r = lock(w), rider(w)
 	d.ns.Driver.Open() r.ns.Window.Show("ride") Mock.Run(w, 12)
 	r.lockdown = true
@@ -132,7 +132,7 @@ test("Chatsperre: Nachrichten warten und gehen danach raus", function(w)
 	r.lockdown = false Mock.Run(w, 9)
 	eq(r.ns.Rider.ride.stage, "accepted")
 end)
-test("Preiserhöhung nach der Anfrage wird nicht stillschweigend angenommen", function(w)
+test("A price increase after the request is not accepted silently", function(w)
 	local r = rider(w)
 	rider(w, { name = "Zilla Hex" })
 	r.ns.Directory.Hear({ net = "open", svc = "summon", name = "Zilla Hex", price = 2 * G, state = "open", queue = 0 })
@@ -140,13 +140,13 @@ test("Preiserhöhung nach der Anfrage wird nicht stillschweigend angenommen", fu
 	r:Fire("CHAT_MSG_ADDON", "WUBER", "A~1~" .. r.ns.Rider.ride.id .. "~90000~60", "WHISPER", "Zilla Hex")
 	eq(r.ns.Rider.ride.stage, "failed") eq(r.ns.Rider.ride.reason, "price")
 end)
-test("Zu wenig Gold: gar nicht erst fragen", function(w)
+test("Not enough gold: do not even ask", function(w)
 	local r = rider(w, { money = G })
 	r.ns.Directory.Hear({ net = "open", svc = "summon", name = "Zilla Hex", price = 2 * G, state = "open", queue = 0 })
 	local ok, why = r.ns.Rider.Book(nil, "zilla hex", { svc = "summon" })
 	eq(ok, false) eq(why, "gold") eq(r.ns.Rider.ride, nil)
 end)
-test("Fremde Einladungen und fremde Antworten bleiben ohne Wirkung", function(w)
+test("Unknown invitations and unknown answers have no effect", function(w)
 	local d, r = lock(w), rider(w)
 	local x = Mock.New(w, { name = "Fremd Person", class = "ROGUE" })
 	d.ns.Driver.Open()
@@ -158,7 +158,7 @@ test("Fremde Einladungen und fremde Antworten bleiben ohne Wirkung", function(w)
 	d:Fire("CHAT_MSG_ADDON", "SUCCUBER", "C~1~" .. r.ns.Rider.ride.id, "WHISPER", "Fremd Person")
 	eq(#d.ns.Driver.queue, 1)
 end)
-test("Abgelehnte Einladung gilt nicht als angenommen", function(w)
+test("A declined invitation does not count as accepted", function(w)
 	local d, r = lock(w), rider(w)
 	r.ns.Set("acceptInvite", false)
 	d.ns.Driver.Open() assert(book(r, "Gadgetzan")) Mock.Run(w, 3)
@@ -166,13 +166,13 @@ test("Abgelehnte Einladung gilt nicht als angenommen", function(w)
 	eq(r.ns.Rider.ride.stage, "invited")
 	Mock.Run(w, 62) eq(d.ns.Driver.Next().act, "invite")
 end)
-test("Splitter-Reserve macht Pause und öffnet wieder", function(w)
+test("The shard reserve takes a break and reopens", function(w)
 	local d = lock(w, { shards = 3 })
 	d.ns.Set("reserve", 3) d.ns.Driver.Open()
 	eq(d.ns.Driver.State(), "paused")
 	d.shards = 4 d:Fire("BAG_UPDATE_DELAYED") eq(d.ns.Driver.State(), "open")
 end)
-test("Letzte Fahrt: nimmt nichts mehr an und schließt von selbst", function(w)
+test("Last ride: accepts nothing more and closes by itself", function(w)
 	local d, r = lock(w), rider(w)
 	d.ns.Driver.Open() assert(book(r, "Gadgetzan")) Mock.Run(w, 3)
 	d.ns.Driver.LastRide()
@@ -180,7 +180,7 @@ test("Letzte Fahrt: nimmt nichts mehr an und schließt von selbst", function(w)
 	r.ns.Rider.Cancel() Mock.Run(w, 2)
 	eq(d.ns.Driver.open, false)
 end)
-test("Nichtzahler: Hinweis mit Sperren-Knopf, Zahler nie", function(w)
+test("Non-payer: hint with a block button, never for payers", function(w)
 	local d, r = lock(w), rider(w)
 	helper(w, d, "Ada Eins") helper(w, d, "Bea Zwei")
 	d.ns.Driver.Open() assert(book(r, "Gadgetzan")) Mock.Run(w, 3)
@@ -191,7 +191,7 @@ test("Nichtzahler: Hinweis mit Sperren-Knopf, Zahler nie", function(w)
 	d:Click("Block") eq(d.ns.Block.Is(r.name), true)
 	eq(r.ns.Rider.ride.stage, "failed")
 end)
-test("Zahlung an einen Helfer: Fahrer bekommt die Meldung", function(w)
+test("Payment to a helper: the driver gets the message", function(w)
 	local d, r = lock(w), rider(w)
 	local h = helper(w, d, "Ada Eins") helper(w, d, "Bea Zwei")
 	d.ns.Driver.Open() assert(book(r, "Gadgetzan")) Mock.Run(w, 3)
@@ -201,7 +201,7 @@ test("Zahlung an einen Helfer: Fahrer bekommt die Meldung", function(w)
 	Mock.Run(w, 2) d:Click("Correct")
 	eq(d.ns.Driver.queue[1].stage, "paid")
 end)
-test("Überzahlung und Zahlung in zwei Teilen", function(w)
+test("Overpayment and payment in two parts", function(w)
 	local d, r = lock(w), rider(w)
 	helper(w, d, "Ada Eins") helper(w, d, "Bea Zwei")
 	d.ns.Driver.Open() assert(book(r, "Gadgetzan")) Mock.Run(w, 3)
@@ -211,7 +211,7 @@ test("Überzahlung und Zahlung in zwei Teilen", function(w)
 	end
 	eq(r.ns.Rider.ride.stage, "done") eq(d.ns.Driver.earned, 6 * G)
 end)
-test("Abgebrochener Handel zählt nicht als Zahlung", function(w)
+test("A cancelled trade does not count as payment", function(w)
 	local d, r = lock(w), rider(w)
 	helper(w, d, "Ada Eins") helper(w, d, "Bea Zwei")
 	d.ns.Driver.Open() assert(book(r, "Gadgetzan")) Mock.Run(w, 3)
@@ -219,7 +219,7 @@ test("Abgebrochener Handel zählt nicht als Zahlung", function(w)
 	r.target = d r.env.InitiateTrade("target") r:Pay(4 * G) r:CancelTrade() Mock.Run(w, 5)
 	eq(r.ns.Rider.ride.stage, "arrived") eq(d.ns.Driver.earned, 0)
 end)
-test("Portal: Treffpunkt, vorher zahlen, dann Portal", function(w)
+test("Portal: meeting point, pay first, then the portal", function(w)
 	local d, r = lock(w, { class = "MAGE", zone = 1454 }), rider(w)
 	d.ns.Driver.Open()
 	assert(book(r, "Undercity", "portal", { detail = "undercity" })) Mock.Run(w, 3)
@@ -230,7 +230,7 @@ test("Portal: Treffpunkt, vorher zahlen, dann Portal", function(w)
 	assert(d:Meter():find("11418")) Mock.Run(w, 1)
 	eq(d.ns.Driver.Next().act, "remove")
 end)
-test("Essen: Preis mal Menge, ohne Gruppe", function(w)
+test("Food: price times amount, without a group", function(w)
 	local d, r = lock(w, { class = "MAGE", zone = 1454 }), rider(w)
 	d.ns.Driver.Open()
 	assert(book(r, nil, "food", { detail = "water", count = 3 })) Mock.Run(w, 3)
@@ -238,13 +238,13 @@ test("Essen: Preis mal Menge, ohne Gruppe", function(w)
 	d:Meter() Mock.Run(w, 1) r:Pay(3 * G) r:AcceptTrade() d:Meter() Mock.Run(w, 1)
 	eq(#d.ns.Driver.queue, 0) eq(r.ns.Rider.ride.stage, "done")
 end)
-test("Schlösserknacken beim Schurken", function(w)
+test("Lockpicking as a rogue", function(w)
 	local d, r = lock(w, { class = "ROGUE", zone = 1454 }), rider(w)
 	d.ns.Driver.Open()
 	assert(book(r, nil, "lock", { count = 2 })) Mock.Run(w, 3)
 	eq(d.ns.Driver.queue[1].svc, "lock") eq(d.ns.Driver.queue[1].count, 2)
 end)
-test("Zu billige oder gefälschte Anfragen werden abgelehnt", function(w)
+test("Requests that are too cheap or forged are refused", function(w)
 	local d, r = lock(w), rider(w)
 	d.ns.Driver.Open() Mock.Run(w, 8)
 	for _, t in ipairs({ "R~1~abcdef~Gadgetzan~1", "R~1~abc;ef~Gadgetzan~99999", "R~1~abcdef~Gadgetzan~-5", "R~1~abcdef~Gadgetzan~99999~~~~~~~hack", "R", "~~~~", "R~2~abcdef~G~99999" }) do
@@ -252,7 +252,7 @@ test("Zu billige oder gefälschte Anfragen werden abgelehnt", function(w)
 	end
 	eq(#d.ns.Driver.queue, 0)
 end)
-test("Freunde: ohne Einstellung keine Sonderrolle", function(w)
+test("Friends: no special role without the setting", function(w)
 	local d = lock(w, { friends = { "Karl Grau" } })
 	d.ns.Driver.Open()
 	local q = function(n, p) return d.ns.Driver.Request(n, "own", "abcdef", { svc = "summon", price = p, count = 1, dest = "" }) end
@@ -262,7 +262,7 @@ test("Freunde: ohne Einstellung keine Sonderrolle", function(w)
 	d.ns.Set("friendsFirst", true) d.ns.Set("friendsFree", true) q("Karl Grau", G)
 	eq(d.ns.Driver.queue[1].name, "Karl Grau") eq(d.ns.Driver.queue[1].price, 0)
 end)
-test("Reihenfolge ist fair und hängt nie am Namen", function(w)
+test("The order is fair and never depends on the name", function(w)
 	local r = rider(w)
 	local Rank, none = r.ns.Rank, function() return false end
 	local first = {}
@@ -276,7 +276,7 @@ test("Reihenfolge ist fair und hängt nie am Namen", function(w)
 	for n, c in pairs(first) do assert(c > 90 and c < 230, n .. " " .. c) end
 	assert(Rank.Before({ key = "z", state = "open", price = 1 }, { key = "a", state = "open", price = 2 }, none))
 	assert(Rank.Before({ key = "z", state = "open", price = 9 }, { key = "a", state = "busy", price = 2 }, none))
-	-- Kein VIP-Code im Addon, auch nicht versteckt
+	-- No VIP code in the addon, not even hidden
 	for line in io.lines("Succuber/Succuber.toc") do
 		local f = line:gsub("\r", ""):gsub("\\", "/")
 		if f:match("%.lua$") and not f:match("^Locales") and not f:match("^UI") then
@@ -285,7 +285,7 @@ test("Reihenfolge ist fair und hängt nie am Namen", function(w)
 		end
 	end
 end)
-test("Orte: Akzente, Kürzel, Sprachen, Hyjal über die Karten-ID", function(w)
+test("Places: accents, abbreviations, languages, Hyjal by map ID", function(w)
 	for loc, q in pairs({ koKR = "하이잘", esES = "camara", frFR = "chateau", deDE = "hugel", enUS = "brd" }) do
 		local c = rider(w, { name = "X " .. loc, locale = loc })
 		assert(#c.ns.Places.Search(q) > 0 or loc == "esES" or loc == "frFR", loc .. " " .. q)
@@ -299,7 +299,7 @@ test("Orte: Akzente, Kürzel, Sprachen, Hyjal über die Karten-ID", function(w)
 	eq(Mock.Find(w, "X koKR").ns.Places.Exact("화약심지 항구").id, "powderfuseport")
 	for _, p in ipairs(es.ns.Places.Search("", 200)) do assert(p.side ~= "A") end
 end)
-test("Testkonto: vorbereiteter Whisper statt stiller Fehlschlag", function(w)
+test("Trial account: prepared whisper instead of a silent failure", function(w)
 	local r = rider(w, { trial = true })
 	r.ns.Window.Show("ride")
 	r.ns.Directory.Hear({ net = "open", svc = "summon", name = "Zilla Hex", place = r.ns.Places.Exact("Gadgetzan"), placeText = "Gadgetzan", price = 2 * G, state = "open", queue = 0 })
@@ -308,7 +308,7 @@ test("Testkonto: vorbereiteter Whisper statt stiller Fehlschlag", function(w)
 	assert(r.chat:find("^/w Zilla%-Hex .*Gadgetzan"), r.chat)
 	eq(#w.sent, 0)
 end)
-test("Gesperrter Kanal: nächster Name, und nach zwei Minuten wieder raus", function(w)
+test("Locked channel: next name, and out again after two minutes", function(w)
 	w.dead = { WuberRideH = true, SuccuberH = true }
 	local r = rider(w)
 	r.ns.Set("near", false)
@@ -317,7 +317,7 @@ test("Gesperrter Kanal: nächster Name, und nach zwei Minuten wieder raus", func
 	r.ns.Window.Toggle() Mock.Run(w, 135)
 	for i = 2, 20 do eq(r.channels[i], nil) end
 end)
-test("Voller Kanal: beigetreten, aber stumm. Der Fahrgast findet die Fahrer trotzdem", function(w)
+test("Full channel: joined but mute. The rider still finds the drivers", function(w)
 	w.full = function(name) return name == "WuberRideH" or name == "SuccuberH" end
 	local d = lock(w)
 	d.ns.Driver.Open() Mock.Run(w, 30)
@@ -327,8 +327,8 @@ test("Voller Kanal: beigetreten, aber stumm. Der Fahrgast findet die Fahrer trot
 	eq(#r.ns.Directory.List("summon"), 1)
 	assert(r.joins < 14, r.joins)
 end)
-test("Nur der Fahrgast ist ausgesperrt: er schaut in anderen Kanälen nach", function(w)
-	-- Der Fahrer steht im ersten Kanal, den der Fahrgast nicht hört; gefunden wird er am Ausweichnamen.
+test("Only the rider is locked out: they look into other channels", function(w)
+	-- The driver is in the first channel, which the rider cannot hear; they are found at the fallback name.
 	local d = lock(w)
 	d.ns.Driver.Open() Mock.Run(w, 40)
 	eq(d.ns.Channels.Home("open").name, "WuberRideH")
@@ -346,17 +346,17 @@ test("Nur der Fahrgast ist ausgesperrt: er schaut in anderen Kanälen nach", fun
 	Mock.Run(w, 40) math.random = old
 	eq(#r.ns.Directory.List("summon"), 1)
 end)
-test("Kanäle: Plätze des Spielers bleiben frei, Passwort-Fenster geht zu, Reste werden aufgeräumt", function(w)
+test("Channels: the player's slots stay free, the password window closes, leftovers are cleaned up", function(w)
 	w.locked = { WuberRideH = true }
 	local r = rider(w)
 	for i = 2, 15 do r.channels[i] = "Gilde" .. i end
 	r.channels[16] = "WuberStopH17"
 	r.ns.Window.Show("ride") Mock.Run(w, 40)
-	local n = 0 for i = 1, 20 do local c = r.channels[i] if c then n = n + 1 assert(c ~= "WuberStopH17", "Rest") end end
+	local n = 0 for i = 1, 20 do local c = r.channels[i] if c then n = n + 1 assert(c ~= "WuberStopH17", "leftover") end end
 	assert(n <= 18, n) eq(r.hidden, "CHAT_CHANNEL_PASSWORD") eq(r.ns.Channels.Home("open").name, "WuberLiftH")
 	for i = 2, 15 do eq(r.channels[i], "Gilde" .. i) end
 end)
-test("Läuft das andere Addon mit, bleiben dessen Kanäle unberührt", function(w)
+test("If the other addon is running too, its channels are left alone", function(w)
 	local r = rider(w)
 	r.env.C_AddOns = { IsAddOnLoaded = function(n) return n == "Wuber" end }
 	r.ns.Set("near", false)
@@ -364,20 +364,20 @@ test("Läuft das andere Addon mit, bleiben dessen Kanäle unberührt", function(
 	r.ns.Window.Show("ride") Mock.Run(w, 30) r.ns.Window.Toggle() Mock.Run(w, 140)
 	eq(r.channels[2], "WuberRideH") eq(r.channels[3], "WuberStopH9") eq(r.channels[4], nil)
 end)
-test("Sendebremse: höchstens 4 am Stück und 1 je Sekunde", function(w)
+test("Send limit: at most 4 at once and 1 per second", function(w)
 	local r = rider(w)
 	for i = 1, 30 do r.ns.Outbox.Whisper("open", "Zilla Hex", "Q", i) end
 	Mock.Run(w, 10)
 	assert(#w.sent <= 15, #w.sent)
 end)
-test("Viele Fahrer: Kanal bleibt ruhig", function(w)
+test("Many drivers: the channel stays quiet", function(w)
 	for i = 1, 25 do lock(w, { name = "Fahrer N" .. i }).ns.Driver.Open() end
 	local r = rider(w)
 	r.ns.Window.Show("ride") Mock.Run(w, 90, .5)
 	eq(#r.ns.Directory.List("summon"), 25)
 	assert(#w.sent < 260, #w.sent)
 end)
-test("Kampf: Taxameter wird nie im Kampf geändert", function(w)
+test("Combat: the taximeter is never changed in combat", function(w)
 	local d, r = lock(w), rider(w)
 	d.ns.Driver.Open() assert(book(r, "Gadgetzan")) Mock.Run(w, 3)
 	d:Fire("PLAYER_REGEN_DISABLED") d.combat = true
@@ -385,7 +385,7 @@ test("Kampf: Taxameter wird nie im Kampf geändert", function(w)
 	eq(r.group, nil)
 	d.combat = false d:Fire("PLAYER_REGEN_ENABLED") d:Meter() Mock.Run(w, 1) eq(r.ns.Rider.ride.stage, "grouped")
 end)
-test("Raid bei mehr als fünf, Makro zielt auf die richtige Person", function(w)
+test("Raid for more than five, the macro targets the right person", function(w)
 	local d = lock(w)
 	for i = 1, 4 do helper(w, d, "Hilf N" .. i) end
 	local r = rider(w)
@@ -393,38 +393,38 @@ test("Raid bei mehr als fünf, Makro zielt auf die richtige Person", function(w)
 	d:Meter() Mock.Run(w, 1) eq(d.group.raid, true)
 	assert(d.ns.Driver.Next().macro:find("/target [@raid6]", 1, true))
 end)
-test("SOS nimmt den günstigsten zum letzten Ziel", function(w)
+test("SOS takes the cheapest to the last destination", function(w)
 	local r = rider(w, { db = { settings = { lastPlace = "gadgetzan" } } })
 	local p = r.ns.Places.Exact("Gadgetzan")
 	for n, g in pairs({ ["Teuer X"] = 9, ["Billig X"] = 3, ["Mittel X"] = 5 }) do rider(w, { name = n }) r.ns.Directory.Hear({ net = "open", svc = "summon", name = n, place = p, price = g * G, state = "open", queue = 0 }) end
 	r.env.SlashCmdList.SUCCUBER("sos")
 	eq(r.ns.Rider.ride.driver, "Billig X")
 end)
-test("Alle Seiten in allen Sprachen, auch leer und mit kaputten Daten", function(w)
+test("All pages in all languages, also empty and with broken data", function(w)
 	for _, loc in ipairs({ "enUS", "deDE", "esES", "frFR", "koKR", "ruRU" }) do
 		for _, class in ipairs({ "WARLOCK", "MAGE", "ROGUE", "WARRIOR" }) do
 			local c = Mock.New(w, { name = loc .. " " .. class, class = class, locale = loc, zone = 99999, db = { settings = 5, history = "x" } })
 			for _, p in ipairs({ "ride", "services", "drive", "history", "settings" }) do c.ns.Window.Show(p) c:Step(.3) end
 			c.ns.Driver.Open() c:Step(3) c.ns.Report() c.ns.Driver.Close()
-			for k in c:Texts():gmatch("%f[%w_]%u%u+_%u+%f[^%w_]") do error("Text fehlt: " .. k) end
+			for k in c:Texts():gmatch("%f[%w_]%u%u+_%u+%f[^%w_]") do error("missing text: " .. k) end
 			c.ns.Window.Frame().close.scripts.OnClick() eq(c.ns.Window.IsOpen(), false)
 		end
 	end
 	local en = w.clients[1].ns.locales
 	for l, t in pairs(en) do for k in pairs(en.enUS) do assert(t[k], l .. " " .. k) end end
 end)
-test("Entwicklerprotokoll: schreibt Netz, Fahrt und Fehler mit, bleibt klein", function(w)
+test("Development log: records network, ride and errors, stays small", function(w)
 	local d, r = lock(w), rider(w)
 	d.ns.Driver.Open() Mock.Run(w, 12) assert(book(r, "Gadgetzan")) Mock.Run(w, 5)
 	local s = r.env.SuccuberLog[1]
 	local all = table.concat(s.lines, "\n")
-	for _, t in ipairs({ "START", "RAUS", "REIN", "ECHO", "NEU", "FAHRT", "SEITE", "STAND" }) do assert(all:find(" " .. t .. " "), t) end
-	r.ns.Guard(function() error("Probe") end)
-	assert(s.lines[#s.lines]:find("Probe")) r.errors[1] = nil r.ns.errors[1] = nil
+	for _, t in ipairs({ "START", "OUT", "IN", "ECHO", "NEW", "RIDE", "PAGE", "STATE" }) do assert(all:find(" " .. t .. " "), t) end
+	r.ns.Guard(function() error("probe") end)
+	assert(s.lines[#s.lines]:find("probe")) r.errors[1] = nil r.ns.errors[1] = nil
 	for i = 1, 9000 do r.ns.Log("X", i) end
 	assert(#s.lines <= 6000 and s.lines[#s.lines]:find("9000") and table.concat(s.lines, "\n", 1, 5):find("START"))
 end)
-test("Abgewiesene Kanäle: weicht aus, belegt wenige Plätze, merkt sie sich, versucht es später wieder", function(w)
+test("Refused channels: moves on, takes few slots, remembers them, tries again later", function(w)
 	w.refuse = {}
 	for _, n in ipairs({ "Ride", "Lift", "Trip", "Fare", "Route", "Wheel", "Lane", "Mile", "Path", "Hop", "Way" }) do w.refuse["Wuber" .. n .. "H"] = true end
 	local function dead(c) local n = 0 for i = 1, 20 do if w.refuse[c.channels[i] or ""] then n = n + 1 end end return n end
@@ -433,23 +433,23 @@ test("Abgewiesene Kanäle: weicht aus, belegt wenige Plätze, merkt sie sich, ve
 	for _ = 1, 10 do r.ns.Window.Show("ride") Mock.Run(w, 30) end
 	eq(r.ns.Channels.Home("open").name, "WuberRoadH") eq(r.ns.Channels.Ready("open"), true)
 	eq(dead(r), 4) eq(r.channels[7], "MeinKanal") assert(r.ns.Channels.looks > 10)
-	-- Neu eingeloggt: sofort der brauchbare Kanal, ohne die abgewiesenen noch einmal zu versuchen
+	-- Freshly logged in: the usable channel at once, without trying the refused ones again
 	local n = rider(w, { name = "Neu", db = { settings = {}, refused = r.ns.db.refused } })
 	n.ns.Window.Show("ride") Mock.Run(w, 5)
 	eq(n.ns.Channels.Home("open").name, "WuberRoadH") eq(n.channels[1] == "WuberRideH", false)
-	-- Nach der Sperrfrist geht es wieder, und ein Echo löscht den Vermerk.
+	-- After the refusal period it works again, and an echo clears the record.
 	w.refuse = {} Mock.Run(w, 1300)
 	n.ns.Window.Show("ride") Mock.Run(w, 60)
 	assert(n.ns.Channels.looks > 0) eq(n.ns.db.refused.wuberrideh, nil)
 end)
-test("Ansturm: Pause und Schließen stoppen Antworten, Abmeldung geht vor, Offline-Zeilen bleiben aus dem Chat", function(w)
+test("Rush: break and closing stop answers, sign-off goes first, offline lines stay out of chat", function(w)
 	local d = lock(w)
 	d.ns.Driver.Open() Mock.Run(w, 20)
 	local function crowd(tag) for i = 1, 30 do d:Fire("CHAT_MSG_ADDON", "WUBER", "Q~1~1", "WHISPER", "Weg " .. tag .. i) end end
 	local function answers(from) local n = 0 for i = from, #w.sent do if w.sent[i].kind == "WHISPER" and w.sent[i].text:find("^D") then n = n + 1 end end return n end
 	local from = #w.sent + 1
 	crowd("a") Mock.Run(w, 30)
-	local n = answers(from) assert(n >= 8 and n <= 18, n) -- was nach 12 s noch wartet, verfällt
+	local n = answers(from) assert(n >= 8 and n <= 18, n) -- whatever is still waiting after 12 s expires
 	local line = function(name) return d.filters.CHAT_MSG_SYSTEM(nil, "CHAT_MSG_SYSTEM", ("No player named '%s' is currently playing."):format(name)) end
 	crowd("b") eq(line("Weg b1"), true) eq(line("Fremder Name"), false)
 	eq(d.filters.CHAT_MSG_SYSTEM(nil, "CHAT_MSG_SYSTEM", "Willkommen"), false)
@@ -458,12 +458,12 @@ test("Ansturm: Pause und Schließen stoppen Antworten, Abmeldung geht vor, Offli
 	d.ns.Driver.Close() Mock.Run(w, 5)
 	eq(answers(from), 0)
 	local bye for i = from, #w.sent do if w.sent[i].prefix == "WUBER" and w.sent[i].text == "X~1" then bye = w.sent[i].at end end
-	assert(bye and d.now - bye > 3, "Abmeldung kam nicht sofort")
+	assert(bye and d.now - bye > 3, "sign-off did not go out at once")
 	d.ns.Driver.Open() Mock.Run(w, 20)
 	d.ns.Driver.TogglePause() from = #w.sent + 1
 	crowd("d") Mock.Run(w, 10) eq(answers(from), 0)
 end)
-test("Ohne Seelensplitter: Fahrerseite sagt, warum das Taxi Pause macht, und es öffnet von selbst", function(w)
+test("Without soul shards: the driver page says why the taxi is on a break, and it reopens by itself", function(w)
 	local d = lock(w, { shards = 0 })
 	d.ns.Window.Show("drive") d.ns.Driver.Open() Mock.Run(w, 3)
 	local function says() for _, x in ipairs(d.regions) do if x.text and x.text == d.ns.L.NO_SHARDS and Mock.visible(x) then return true end end return false end
@@ -471,7 +471,7 @@ test("Ohne Seelensplitter: Fahrerseite sagt, warum das Taxi Pause macht, und es 
 	d.shards = 1 d:Fire("BAG_UPDATE_DELAYED") Mock.Run(w, 6)
 	eq(d.ns.Driver.State(), "open")
 end)
-test("Taxameter: nur mit Fahrgast da, lässt sich ausblenden, öffnet das Handy", function(w)
+test("Taximeter: only there with a rider, can be hidden, opens the phone", function(w)
 	local d = lock(w)
 	d.ns.Driver.Open() Mock.Run(w, 2)
 	local b = d.env.SuccuberMeter
@@ -487,7 +487,7 @@ test("Taxameter: nur mit Fahrgast da, lässt sich ausblenden, öffnet das Handy"
 	d:Fire("PLAYER_REGEN_DISABLED") d.combat = true click(b.close) eq(Mock.visible(b), true)
 	d.combat = false d:Fire("PLAYER_REGEN_ENABLED") eq(Mock.visible(b), false)
 end)
-test("Minikarte: links Fahrgast, rechts Fahrer, wechselt die Seite, zweiter Klick schließt", function(w)
+test("Minimap: left rider, right driver, switches the page, second click closes", function(w)
 	local d = lock(w)
 	local b, W = d.env.SuccuberMinimapButton, d.ns.Window
 	local function click(button, page) b.scripts.OnClick(b, button) eq(W.IsOpen() and W.current or nil, page) end
@@ -495,7 +495,7 @@ test("Minikarte: links Fahrgast, rechts Fahrer, wechselt die Seite, zweiter Klic
 	click("LeftButton", "ride") click("RightButton", "drive") click("LeftButton", "ride") click("LeftButton", nil)
 	click("RightButton", "drive") click("RightButton", nil) click("LeftButton", "ride")
 end)
-test("Zauber noch nicht gelernt: kein Taxi, die Seite nennt den Zauber, nach dem Lernen geht es", function(w)
+test("Spell not learned yet: no taxi, the page names the spell, after learning it works", function(w)
 	for class, spell in pairs({ WARLOCK = 698, MAGE = 5504, ROGUE = 1804 }) do
 		local d = lock(w, { class = class, name = "Jung " .. class })
 		d.unknown = true d.ns.Window.Show("drive")
@@ -504,19 +504,19 @@ test("Zauber noch nicht gelernt: kein Taxi, die Seite nennt den Zauber, nach dem
 		d.unknown = nil d:Fire("SPELLS_CHANGED") Mock.Run(w, 1)
 		assert(not d:Texts():find("Spell" .. spell, 1, true)) d:Click(d.ns.L.BTN_OPEN) assert(d.ns.Driver.open)
 	end
-	-- Magier ohne Portale: nur Essen wird angeboten
+	-- Mage without portals: only food is offered
 	local m = lock(w, { class = "MAGE", name = "Ohne Portal" }) m.unknown = {}
 	for _, id in pairs(m.ns.PORTALS) do m.unknown[id] = true end
 	eq(m.ns.Driver.Open(), true) eq(m.ns.Driver.Serves("portal"), false) eq(m.ns.Driver.Serves("food"), true)
 end)
-test("Dienst aus: Taxi schließt, Wartende werden noch gefahren, Öffnen schaltet ihn wieder ein", function(w)
+test("Service off: the taxi closes, people waiting still get their ride, opening switches it on again", function(w)
 	local d, r = lock(w), rider(w)
 	d.ns.Driver.Open() d.ns.SetFor("serve", "summon", false) eq(d.ns.Driver.open, false)
 	eq(d.ns.Driver.Open(), true) eq(d.ns.GetFor("serve", "summon"), true) eq(d.ns.Driver.State(), "open")
 	assert(book(r, "Gadgetzan")) Mock.Run(w, 3)
 	d.ns.SetFor("serve", "summon", false) eq(d.ns.Driver.open, true) eq(d.ns.Driver.last, true) eq(#d.ns.Driver.queue, 1)
 end)
-test("Zielauswahl: rollt durch alle Orte, freie Fahrer zuerst, schließt beim Klick daneben", function(w)
+test("Destination picker: scrolls through all places, free drivers first, closes on a click beside it", function(w)
 	local r = rider(w)
 	r.ns.Window.Show("ride")
 	for i, place in ipairs({ "Booty Bay", "Booty Bay", "Gadgetzan" }) do
@@ -538,14 +538,14 @@ test("Zielauswahl: rollt durch alle Orte, freie Fahrer zuerst, schließt beim Kl
 	panel.over = false r:Fire("GLOBAL_MOUSE_DOWN", "LeftButton") eq(panel.shown, false)
 	edit:SetFocus() list.rows[1].scripts.OnClick(list.rows[1]) eq(panel.shown, false) eq(edit:GetText(), "Booty Bay")
 end)
-test("Gegenangebot: annehmen, ablehnen, Zeit läuft ab, nie über dem Höchstpreis", function(w)
+test("Counter-offer: accept, decline, time runs out, never above the maximum price", function(w)
 	local d, r = lock(w), rider(w)
 	d.ns.Driver.Open()
 	local function ask(price)
 		if r.ns.Rider.ride then r.ns.Rider.Cancel() r.ns.Rider.Dismiss() end
 		Mock.Run(w, 3) r.ns.Window.Show("ride") Mock.Run(w, 9)
 		local o = r.ns.Directory.List("summon")[1]
-		o.price = 2 * G -- die Liste kennt noch den alten Preis
+		o.price = 2 * G -- the list still knows the old price
 		d.ns.db.settings.price = { summon = price }
 		assert(r.ns.Rider.Book(o.place, o.key, { svc = "summon" })) Mock.Run(w, 3)
 	end
@@ -556,19 +556,19 @@ test("Gegenangebot: annehmen, ablehnen, Zeit läuft ab, nie über dem Höchstpre
 	ask(6 * G) r:Click("No, ask the next driver") eq(r.ns.Rider.ride.stage, "failed") eq(r.ns.Rider.ride.reason, "price")
 	ask(6 * G) eq(r.ns.Rider.ride.stage, "counter") Mock.Run(w, 62) eq(r.ns.Rider.ride.stage, "failed")
 	ask(21 * G) eq(r.ns.Rider.ride.stage, "failed") eq(#d.ns.Driver.queue, 0)
-	-- Fenster zu: eine Meldung mit Knopf
+	-- Window closed: a message with a button
 	r.ns.Rider.Dismiss() ask(5 * G) r.ns.Rider.Cancel()
 end)
-test("Taxi in der Nähe: ein Hinweis, Fußweg in der Liste, Ferne ans Ende", function(w)
+test("Taxi nearby: one hint, walking time in the list, far ones at the end", function(w)
 	local m = lock(w, { name = "Pip Nah", class = "MAGE", zone = 1454, x = .5, y = .5 })
 	local f = lock(w, { name = "Fee Fern", class = "MAGE", zone = 1411, x = .5, y = .5 })
 	f.ns.SetFor("price", "food", G / 2)
 	local r = rider(w, { zone = 1454, x = .6, y = .5 })
 	m.ns.Driver.Open() f.ns.Driver.Open()
 	Mock.Run(w, 150)
-	assert(r:Texts():find("Pip Nah is close by") or r.env.SuccuberToast, "kein Hinweis")
+	assert(r:Texts():find("Pip Nah is close by") or r.env.SuccuberToast, "no hint")
 	local n = 0
-	for _, l in ipairs(r.env.SuccuberLog[1].lines) do if l:find("MELD   NEAR") then n = n + 1 assert(l:find("Pip Nah")) end end
+	for _, l in ipairs(r.env.SuccuberLog[1].lines) do if l:find("MSG    NEAR") then n = n + 1 assert(l:find("Pip Nah")) end end
 	eq(n, 1) eq(r.channels[3], nil)
 	local list = r.ns.Directory.List("food")
 	eq(list[1].name, "Pip Nah") eq(list[2].name, "Fee Fern") eq(list[2].walk, math.huge)
@@ -577,7 +577,7 @@ test("Taxi in der Nähe: ein Hinweis, Fußweg in der Liste, Ferne ans Ende", fun
 	r.ns.Book.Open("food", list[1].key) assert(r:Texts():find("Orgrimmar, right here"))
 	eq(r.ns.Places.WalkText(130), "2 min walk") eq(r.ns.Places.WalkText(math.huge), nil)
 end)
-test("Instanz: Taxi macht Pause und öffnet danach wieder", function(w)
+test("Instance: the taxi takes a break and reopens afterwards", function(w)
 	local d = lock(w)
 	d.ns.Driver.Open() Mock.Run(w, 3) eq(d.ns.Driver.State(), "open")
 	d.instance = "party" Mock.Run(w, 3) eq(d.ns.Driver.State(), "paused")
@@ -585,7 +585,7 @@ test("Instanz: Taxi macht Pause und öffnet danach wieder", function(w)
 	d.instance = nil Mock.Run(w, 3) eq(d.ns.Driver.State(), "open")
 	d.ns.Set("pauseInside", false) d.instance = "party" Mock.Run(w, 3) eq(d.ns.Driver.State(), "open")
 end)
-test("Begrüßung: nur mit Klick, eigener Text, nie zu lang", function(w)
+test("Greeting: only with a click, custom text, never too long", function(w)
 	local d, r = lock(w), rider(w)
 	d.ns.Driver.Open() assert(book(r, "Gadgetzan")) Mock.Run(w, 3)
 	eq(d.ns.Driver.Next().macro, nil)
@@ -595,13 +595,13 @@ test("Begrüßung: nur mit Klick, eigener Text, nie zu lang", function(w)
 	d.ns.Set("greetText", ("ä한"):rep(80))
 	local line = d.ns.Driver.Greeting(d.ns.Driver.queue[1])
 	assert(#line <= 250 and #line > 240) assert(line:match("[\194-\244][\128-\191]+$"))
-	-- Einstellungen: tippen speichert, leer heißt Standard
+	-- Settings: typing saves, empty means default
 	d.ns.Window.Show("settings") d:Click("Driver")
 	local e for _, x in ipairs(d.regions) do if x.type == "EditBox" and Mock.visible(x) then e = x end end
 	e.text = "Moin {name}" e.scripts.OnTextChanged(e, true) eq(d.ns.Get("greetText"), "Moin {name}") assert(d:Texts():find("Moin Morvena Dusk"))
 	e.text = " " e.scripts.OnTextChanged(e, true) eq(d.ns.Get("greetText"), nil)
 end)
-test("Chat: ab Werk aus, erkennt Anfragen und keine Werbung", function(w)
+test("Chat: off by default, recognizes requests and no advertising", function(w)
 	local d = lock(w) helper(w, d, "Ada Eins") helper(w, d, "Bea Zwei")
 	local r = rider(w)
 	d.ns.Driver.Open() Mock.Run(w, 2)
@@ -618,7 +618,7 @@ test("Chat: ab Werk aus, erkennt Anfragen und keine Werbung", function(w)
 	eq(#d.ns.Driver.queue, 0) assert(d:Texts():find("Karl Grau asks in chat: Gadgetzan"))
 	local before = #w.sent
 	d:Click("Take ride") eq(#d.ns.Driver.queue, 1) eq(d.ns.Driver.queue[1].price, 4 * G)
-	-- Ohne Addon bis zum Ende: flüstern und einladen, beschwören, handeln, verabschieden
+	-- Without the addon to the end: whisper and invite, summon, trade, say goodbye
 	d:Meter() eq(w.whispers[1], "Karl-Grau Hi Karl Grau, your Succuber is at Gadgetzan. Fare: 4g.")
 	r.env.AcceptGroup() Mock.Run(w, 1) eq(d.ns.Driver.Next().act, "summon")
 	d:Meter() Mock.Run(w, 1) r.env.C_SummonInfo.ConfirmSummon() Mock.Run(w, 9)
@@ -626,7 +626,7 @@ test("Chat: ab Werk aus, erkennt Anfragen und keine Werbung", function(w)
 	d:Meter() r:Pay(4 * G) r:AcceptTrade() Mock.Run(w, .5) d:Meter() Mock.Run(w, 1)
 	eq(d.ns.Driver.queue[1].stage, "paid") d:Meter() Mock.Run(w, 1) eq(#d.ns.Driver.queue, 0)
 	for i = before + 1, #w.sent do assert(w.sent[i].from ~= d.name or not w.sent[i].text:find("^[ANSP]~"), w.sent[i].text) end
-	-- Magier und Schurke
+	-- Mage and rogue
 	local m = lock(w, { name = "Pip Funke", class = "MAGE", zone = 1454 }) m.ns.Driver.Open() Mock.Run(w, 1)
 	for t, want in pairs({ ["wtb port uc"] = "undercity", ["port from org to tb pls"] = "thunderbluff", ["org -> uc port?"] = "undercity", ["LF portal UC"] = "undercity" }) do
 		local svc, place = m.ns.Chat.Parse(t) eq(svc, "portal", t) eq(place.id, want, t)
@@ -637,7 +637,7 @@ test("Chat: ab Werk aus, erkennt Anfragen und keine Werbung", function(w)
 	local s = lock(w, { name = "Tom Dietrich", class = "ROGUE", zone = 1454 }) s.ns.Driver.Open()
 	eq(s.ns.Chat.Parse("LF lockpicking"), "lock")
 end)
-test("Tagesübersicht: Heute zählt ab Mitternacht, Kopfzeile je Tag", function(w)
+test("Daily overview: today counts from midnight, one header row per day", function(w)
 	local r = rider(w)
 	local H, now = r.ns.History, r.env.time()
 	local day = H.Midnight(now)
@@ -649,12 +649,12 @@ test("Tagesübersicht: Heute zählt ab Mitternacht, Kopfzeile je Tag", function(
 	local list = H.Days() eq(#list, 8) eq(list[1].earned, 4 * G) eq(list[1].spent, 2 * G) eq(list[1].taken, 1)
 	r.ns.Window.Show("history") local t = r:Texts() assert(t:find("Today") and t:find("Yesterday") and t:find("Driven: 1, booked: 1"))
 end)
-test("Schnittstelle für andere Addons", function(w)
+test("Interface for other addons", function(w)
 	local r = rider(w)
 	r.ns.Directory.Hear({ net = "open", svc = "summon", name = "Zilla Hex", place = r.ns.Places.Exact("Gadgetzan"), price = 2 * G, state = "open", queue = 0 })
 	rider(w, { name = "Zilla Hex" })
 	local S = r.env.Succuber
-	eq(S.GetOffers("summon", "Gadgetzan")[1].name, "Zilla Hex") eq(S.Book("Nirgendwo"), false) eq(S.Book("Gadgetzan"), true) eq(S.GetRide().stage, "asking")
+	eq(S.GetOffers("summon", "Gadgetzan")[1].name, "Zilla Hex") eq(S.Book("Nowhere"), false) eq(S.Book("Gadgetzan"), true) eq(S.GetRide().stage, "asking")
 end)
-print(count .. " Tests, " .. fails .. " Fehler")
+print(count .. " tests, " .. fails .. " failures")
 os.exit(fails == 0 and 0 or 1)

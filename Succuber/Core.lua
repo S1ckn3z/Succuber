@@ -1,12 +1,12 @@
--- Grundgerüst: Ereignisse, geschützte Werte, Einstellungen, Namen, Geld.
+-- Foundation: events, protected values, settings, names, money.
 local ADDON, ns = ...
 
 ns.VERSION = "1.0.0"
 ns.ADDON = ADDON
 ns.GOLD = 10000
 
--- Das Spiel gibt im Kampf und in Schlachtfeldern manche Werte nur "geheim" heraus. Sie zu vergleichen löst Fehler aus,
--- deshalb geht jeder fremde Wert zuerst hier durch.
+-- In combat and in battlegrounds the game hands out some values only as "secret". Comparing them raises errors,
+-- so every foreign value goes through here first.
 local issecret = issecretvalue or function() return false end
 function ns.Clean(v)
 	if issecret(v) then return nil end
@@ -20,7 +20,7 @@ local function call(fn, ...)
 end
 ns.Call = call
 
--- Die letzten Fehler für den kopierbaren Bericht
+-- The latest errors for the copyable report
 ns.errors = {}
 local function report(err)
 	if #ns.errors < 10 then ns.errors[#ns.errors + 1] = tostring(ns.Clean(err) or "?"):sub(1, 400) end
@@ -32,7 +32,7 @@ function ns.Guard(fn, ...)
 	return xpcall(function() return fn(unpack(args, 1, n)) end, report)
 end
 
--- Spielereignisse
+-- Game events
 local frame, handlers = CreateFrame("Frame"), {}
 function ns.On(event, fn)
 	if not handlers[event] then
@@ -47,7 +47,7 @@ frame:SetScript("OnEvent", function(_, event, ...)
 	for _, fn in ipairs(handlers[event]) do ns.Guard(fn, unpack(args, 1, n)) end
 end)
 
--- Eigene Nachrichten zwischen den Teilen des Addons
+-- The addon's own messages between its parts
 local listeners = {}
 function ns.Listen(msg, fn)
 	listeners[msg] = listeners[msg] or {}
@@ -64,7 +64,7 @@ function ns.After(seconds, fn)
 	C_Timer.After(seconds, function() ns.Guard(fn) end)
 end
 
--- Einstellungen: gespeichert wird nur, was vom Standard abweicht.
+-- Settings: only what differs from the default is saved.
 ns.DEFAULTS = {
 	maxFare = 20 * ns.GOLD, autoNext = true, acceptInvite = true, payReminder = true, near = true,
 	price = { summon = 4 * ns.GOLD, portal = 2 * ns.GOLD, food = 1 * ns.GOLD, lock = 1 * ns.GOLD },
@@ -110,7 +110,7 @@ ns.On("PLAYER_LOGIN", function()
 	ns.Fire("READY")
 end)
 
--- Namen: Das Spiel nennt Personen "Vorname Nachname". Schlüssel sind klein geschrieben, Flüster-Makros brauchen einen Bindestrich.
+-- Names: the game calls people "First Last". Keys are lower case, whisper macros need a hyphen.
 function ns.Key(name)
 	name = ns.Clean(name)
 	if type(name) ~= "string" or name == "" then return nil end
@@ -127,7 +127,7 @@ end
 function ns.MacroName(name)
 	return (name:gsub("%s+", "-"):gsub("[|;/\\%[%]\n]", ""))
 end
--- Zum Anvisieren mit Leerzeichen, nur beim Flüstern, Einladen und Entfernen steht der Bindestrich.
+-- Targeting uses a space; only whispering, inviting and removing use the hyphen.
 function ns.PlainName(name)
 	return (name:gsub("%-", " "):gsub("[|;/\\%[%]\n]", ""))
 end
@@ -152,7 +152,7 @@ function ns.IsFriend(name)
 	return false
 end
 
--- Geld
+-- Money
 local COIN = "|TInterface\\MoneyFrame\\UI-GoldIcon:0:0:2:0|t"
 function ns.Money(copper, plain)
 	copper = math.max(0, math.floor(tonumber(copper) or 0))
@@ -162,7 +162,7 @@ function ns.Money(copper, plain)
 	return plain and t or t .. COIN
 end
 
--- Texte: ns.L.SCHLUESSEL, fehlende fallen auf Englisch zurück.
+-- Texts: ns.L.KEY, missing ones fall back to English.
 ns.locale = GetLocale and GetLocale() or "enUS"
 if ns.locale == "esMX" then ns.locale = "esES" elseif ns.locale == "enGB" then ns.locale = "enUS" end
 local text = {}
@@ -182,7 +182,7 @@ function ns.Print(msg)
 	print("|cfff6b90aSuccuber:|r " .. msg)
 end
 
--- Eigene Töne liegen im Ordner Sounds, die übrigen kommen aus dem Spiel.
+-- Our own sounds are in the Sounds folder, the others come from the game.
 ns.SOUNDS = { { "horn", "horn.ogg" }, { "bell", "bell.ogg" }, { "till", "till.ogg" }, { "ping", 3175 }, { "gong", 5274 }, { "alarm", 12889 } }
 function ns.Sound(force, which)
 	if not (force or ns.Get("soundOn")) then return end
@@ -197,7 +197,7 @@ function ns.Sound(force, which)
 	end
 end
 
--- Dienste und wer sie anbieten kann
+-- Services and who can offer them
 ns.SERVICES = { "summon", "portal", "food", "lock" }
 ns.CLASS = { summon = "WARLOCK", portal = "MAGE", food = "MAGE", lock = "ROGUE" }
 ns.RITUAL, ns.SHARD = 698, 6265
@@ -213,7 +213,7 @@ function ns.InBattle()
 	local inside, kind = call(IsInInstance)
 	return inside and (kind == "pvp" or kind == "arena") or false
 end
--- Whisper nur vorbereiten: abschicken tut ihn der Spieler selbst mit Enter.
+-- Only prepare the whisper: the player sends it by pressing Enter.
 function ns.PrepareWhisper(name, msg)
 	call(ChatFrameUtil and ChatFrameUtil.OpenChat, "/w " .. ns.MacroName(name) .. " " .. msg)
 end

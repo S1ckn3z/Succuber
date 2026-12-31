@@ -1,4 +1,4 @@
--- Orte: Suche ohne Rücksicht auf Akzente, Namen in der Sprache des Spiels, Standort über Karten-IDs statt Zonentext.
+-- Places: search that ignores accents, names in the game's language, location by map ID instead of zone text.
 local _, ns = ...
 local Places = {}
 ns.Places = Places
@@ -27,7 +27,7 @@ local ALIAS = {
 	westernplaguelands = "wpl", ungorocrater = "ungoro", swampofsorrows = "sos", mounthyjal = "hyjal", winterspring = "ws",
 }
 
--- Ein Berg, viele Eingänge: Fahrer nennen ihn meist nur "Blackrock Mountain".
+-- One mountain, many entrances: drivers usually just call it "Blackrock Mountain".
 table.insert(ns.PlaceData, { id = "blackrockmountain", kind = "dungeon", en = "Blackrock Mountain", map = 1428, x = 0.29, y = 0.25,
 	n = { deDE = "Schwarzfels", esES = "Montaña Roca Negra", frFR = "Mont Blackrock", koKR = "검은바위 산" } })
 ALIAS.blackrockmountain = "brm blackrock"
@@ -48,7 +48,7 @@ function Places.Exact(text)
 	return k ~= "" and exact[k] or nil
 end
 
--- Treffer: genauer Name, dann Wortanfang, dann irgendwo im Namen. Orte der Gegenseite kommen nicht vor.
+-- Matches: exact name, then start of a word, then anywhere in the name. Places of the other faction are left out.
 local KIND = { city = 1, town = 2, dungeon = 3, zone = 4 }
 function Places.Search(text, limit)
 	local q, out = norm(text), {}
@@ -85,7 +85,7 @@ local function zoneOf(map)
 	end
 end
 
--- Wo stehe ich? Gibt Ort, Karte und Position zurück.
+-- Where am I? Returns place, map and position.
 function Places.Here()
 	local map = ns.Call(C_Map.GetBestMapForUnit, "player")
 	if not map then return nil end
@@ -95,7 +95,7 @@ function Places.Here()
 	return x and near(map, x, y) or zoneOf(map), map, x, y
 end
 
--- Fußweg in Sekunden (Luftlinie, 7 Meter je Sekunde). math.huge: anderer Kontinent, nil: unbekannt
+-- Walking time in seconds (straight line, 7 yards per second). math.huge: another continent, nil: unknown
 local function world(map, x, y)
 	if not (map and map > 0 and x and y and CreateVector2D) then return end
 	local land, pos = ns.Call(C_Map.GetWorldPosFromMapPos, map, CreateVector2D(x, y))
@@ -115,18 +115,18 @@ function Places.Walk(o)
 	if me[1] ~= o.spot[1] then return math.huge end
 	return math.sqrt((me[2] - o.spot[2]) ^ 2 + (me[3] - o.spot[3]) ^ 2) / 7
 end
--- "2 Min. zu Fuß", oder nil, wenn es zu weit oder unbekannt ist
+-- "2 min walk", or nil if it is too far or unknown
 function Places.WalkText(seconds)
 	if not seconds or seconds > 1200 then return nil end
 	return seconds < 20 and ns.L.WALK_HERE or ns.T("WALK", math.max(1, math.floor(seconds / 60 + .5)))
 end
 
--- Ort eines fremden Fahrers: erst der Name, sonst die Karte.
+-- Place of another driver: the name first, otherwise the map.
 function Places.Match(text, map, x, y)
 	return Places.Exact(text) or map and map > 0 and (x and near(map, x, y) or zoneOf(map)) or nil
 end
 
--- Passt ein Fahrer zum Ziel? 0 = genau dort, 1 = gleiche Zone, nil = nein
+-- Does a driver fit the destination? 0 = exactly there, 1 = same zone, nil = no
 function Places.Fit(offerPlace, want)
 	if not want then return 0 end
 	if not offerPlace then return nil end

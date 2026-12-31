@@ -1,14 +1,14 @@
--- Der schwebende Taxameter: ein Knopf für den jeweils nächsten Schritt des Fahrers.
--- Er erscheint erst, wenn ein Fahrgast da ist. Das × blendet ihn für die jetzigen Fahrgäste aus.
--- Er ist geschützt (er zielt und zaubert). Deshalb hängt er nicht am Fenster und ändert sich nie im Kampf.
+-- The floating taximeter: one button for the driver's next step.
+-- It only appears once there is a rider. The × hides it for the current riders.
+-- It is protected (it targets and casts). That is why it is not attached to the window and never changes in combat.
 local _, ns = ...
 local Meter = {}
 ns.Meter = Meter
 local b, T
-local away = setmetatable({}, { __mode = "k" }) -- Fahrgäste, für die der Taxameter weggeklickt wurde
+local away = setmetatable({}, { __mode = "k" }) -- Riders the taximeter was dismissed for
 local HINT = { WARN_OFFLINE = true, WARN_DEAD = true, WARN_NOSHARD = true, WARN_HELPERS = true, WARN_MOUNT = true }
 
--- Kleine Knöpfe rechts unten. Sie sind nicht geschützt und gehen auch im Kampf.
+-- Small buttons at the bottom right. They are not protected and also work in combat.
 local function small(x, tip, onClick)
 	local k = CreateFrame("Button", nil, b)
 	k:SetSize(24, 24)
@@ -91,7 +91,7 @@ local function build()
 	b:Hide()
 end
 
--- Weg, bis ein neuer Fahrgast kommt oder die Fahrerseite geöffnet wird. Im Kampf verschwindet er erst danach.
+-- Gone until a new rider arrives or the driver page is opened. In combat it only disappears afterwards.
 function Meter.Hide()
 	for _, r in ipairs(ns.Driver.queue) do away[r] = true end
 	Meter.Refresh()
@@ -125,7 +125,7 @@ ns.Listen("READY", function()
 	build()
 	for _, m in ipairs({ "DRIVE", "TRADE_LOOK", "SETTING" }) do ns.Listen(m, Meter.Refresh) end
 end)
--- Kurz bevor der Kampf den Knopf sperrt: Makro leeren, damit ein Klick im Kampf nichts tut.
+-- Just before combat locks the button: clear the macro so that a click in combat does nothing.
 ns.On("PLAYER_REGEN_DISABLED", function()
 	if b then
 		b.plan = nil

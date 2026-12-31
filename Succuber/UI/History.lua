@@ -1,4 +1,4 @@
--- Verlauf: eigene Fahrten als Gast und als Fahrer.
+-- History: the player's own rides as rider and as driver.
 local _, ns = ...
 local T = ns.Theme
 local p

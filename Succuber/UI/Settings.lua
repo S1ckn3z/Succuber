@@ -1,4 +1,4 @@
--- Einstellungen in drei Reitern: als Fahrgast, als Fahrer und wie die App aussieht.
+-- Settings in three tabs: as a rider, as a driver and how the app looks.
 local _, ns = ...
 local T = ns.Theme
 local rows = {}
@@ -65,7 +65,7 @@ local function column(f, list)
 	return y
 end
 
--- Kopierbarer Fehlerbericht: Version, Netz und letzte Fehler, keine Namen anderer Spieler.
+-- Copyable error report: version, network and latest errors, no names of other players.
 function ns.Report()
 	local _, build = GetBuildInfo()
 	local lines = { "Succuber " .. ns.VERSION, "Build " .. tostring(build) .. " " .. ns.locale .. " " .. tostring(ns.class) .. " " .. tostring(ns.faction),
@@ -116,7 +116,7 @@ ns.Window.Page("settings", function(f)
 		seg[id] = b
 	end
 	column(seg.RIDER.page, RIDER)
-	-- Eigene Begrüßung mit Vorschau
+	-- Custom greeting with preview
 	local own = seg.DRIVER.page
 	local top = column(own, DRIVER) - 4
 	local e = T.Edit(own, 282, 32, ns.L.GREET_HINT, 14, 160)

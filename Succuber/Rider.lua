@@ -1,7 +1,7 @@
--- Fahrgast: eine Fahrt vom Anfragen bis zum Bezahlen. Es gibt immer höchstens eine.
+-- Rider: one ride from the request to the payment. There is never more than one.
 --
 -- asking -> accepted -> invited -> grouped -> summoning -> popup -> arrived -> done
---                                                          jederzeit -> failed (bleibt stehen, bis der Spieler sie schließt)
+--                                                          any time -> failed (stays until the player closes it)
 local _, ns = ...
 local Rider = {}
 ns.Rider = Rider
@@ -57,7 +57,7 @@ local function askNext(first)
 	ns.Fire("RIDE", r)
 end
 
--- want: Ziel (Ort oder nil), first: Schlüssel des gewählten Fahrers, o: { svc, detail, count }
+-- want: destination (place or nil), first: key of the chosen driver, o: { svc, detail, count }
 function Rider.Book(want, first, o)
 	if Rider.Active() then return false, "active" end
 	if ns.Outbox.Restricted() then return false, "trial" end
@@ -90,7 +90,7 @@ function Rider.Dismiss()
 	ns.Fire("RIDE")
 end
 
--- Antworten des Fahrers. Alles zu einer alten Fahrt-Nummer wird ignoriert.
+-- Answers from the driver. Anything about an old ride number is ignored.
 local function mine(name, id)
 	local r = Rider.Active()
 	return r and r.id == id and ns.Key(name) == ns.Key(r.driver) and r or nil
@@ -100,7 +100,7 @@ function Rider.OnAnswer(name, f)
 	if not r or r.stage ~= "asking" then return end
 	local price = ns.Wire.Int(f[2], 0, 1e8)
 	if price and price > r.price then
-		-- Teurer als in der Liste: nicht stillschweigend annehmen.
+		-- More expensive than in the list: do not accept silently.
 		say("C", "n")
 		r.reason = "price"
 		return askNext()
@@ -110,7 +110,7 @@ function Rider.OnAnswer(name, f)
 	ns.Sound()
 end
 local REASON = { busy = true, full = true, closed = true, blocked = true, price = true }
--- Der Fahrer nennt einen höheren Preis. Annehmen darf nur der Spieler, und über den Höchstpreis geht es nie.
+-- The driver names a higher price. Only the player may accept it, and it never goes above the maximum price.
 function Rider.TakeCounter()
 	local r = Rider.Active()
 	if not r or r.stage ~= "counter" then return end
@@ -166,7 +166,7 @@ function Rider.Finish()
 	ns.Sound(false, "till")
 end
 
--- Gruppe: Nur die Einladung des gebuchten Fahrers wird angenommen, und nur die Gruppe selbst gilt als Beweis.
+-- Group: only the booked driver's invitation is accepted, and only the group itself counts as proof.
 ns.On("PARTY_INVITE_REQUEST", function(name)
 	local r = Rider.Active()
 	if not r or ns.Key(name) ~= ns.Key(r.driver) then return end
@@ -174,7 +174,7 @@ ns.On("PARTY_INVITE_REQUEST", function(name)
 	ns.Sound()
 	if not ns.Get("acceptInvite") then return end
 	ns.Call(AcceptGroup)
-	-- Dem Dialog sagen, dass angenommen wurde. Sonst lehnt er beim Schließen wieder ab.
+	-- Tell the dialog that it was accepted. Otherwise it declines again when it closes.
 	if StaticPopup_ForEachShownDialog then
 		ns.Call(StaticPopup_ForEachShownDialog, function(d) if d.which == "PARTY_INVITE" then d.inviteAccepted = 1 end end)
 		ns.Call(StaticPopup_Hide, "PARTY_INVITE")
@@ -191,7 +191,7 @@ ns.On("GROUP_ROSTER_UPDATE", function()
 	end
 end)
 
--- Beschwörung
+-- Summon
 ns.On("CONFIRM_SUMMON", function()
 	local r = Rider.Active()
 	if not r or r.svc ~= "summon" then return end
@@ -222,15 +222,15 @@ if C_SummonInfo and hooksecurefunc then
 		if not r or r.stage ~= "popup" then return end
 		r.confirmed = GetTime()
 		say("Y")
-		-- Am selben Ort gibt es keinen Ladebildschirm, deshalb zählt nach 15 Sekunden auch die Zeit.
+		-- There is no loading screen within the same place, so after 15 seconds the time counts too.
 		ns.After(15, function() if Rider.ride == r then arrived() end end)
 	end)
 end
--- Angekommen ist man nach dem Ladebildschirm, nicht nach Ortsnamen.
+-- Arrival is decided by the loading screen, not by place names.
 ns.On("PLAYER_ENTERING_WORLD", function() ns.After(1, arrived) end)
 ns.On("ZONE_CHANGED_NEW_AREA", function() ns.After(1, arrived) end)
 
--- Bezahlen: an den Fahrer oder an jemanden aus seiner Gruppe
+-- Payment: to the driver or to someone from their group
 function Rider.Due()
 	local r = Rider.Active()
 	return r and math.max(0, r.price - r.paid) or 0

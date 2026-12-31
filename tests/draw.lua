@@ -1,5 +1,5 @@
--- Schreibt Fenster aus der nachgestellten Welt als Liste (Tabulator getrennt). tools/draw.py macht daraus Bilder.
--- Aufruf: lua5.1 tests/draw.lua <ordner> [sprache]
+-- Writes windows from the simulated world as a list (tab separated). tools/draw.py turns them into pictures.
+-- Usage: lua5.1 tests/draw.lua <folder> [language]
 local Mock = assert(loadfile("tests/mock.lua"))()
 local dir, LOC = arg[1], arg[2] or "enUS"
 local WIDTHS = assert(loadfile(dir .. "/widths.lua"))()
@@ -93,7 +93,7 @@ local function finish(c, file, extra)
 end
 local ME = "Karl Grau"
 
-do -- Buchen
+do -- Booking
 	local c = new(Mock.World(), { name = ME, class = "WARRIOR", money = 60 * G })
 	c.ns.Window.Show("ride") c:Step(3)
 	hear(c, "summon", DRIVERS, "Gadgetzan")
@@ -122,7 +122,7 @@ local function drive(rides, stop)
 	d:Meter() Mock.Run(w, 2) d:Meter() Mock.Run(w, 2)
 	return d, r, w, rides, stop
 end
-do -- laufende Fahrt und Fahrer
+do -- ride in progress and driver
 	local d, r, w = drive()
 	finish(r, "2-ride")
 	for i, n in ipairs({ "Bramblewick Fen", "Tazzik Fuse", "Nyx Lowlight" }) do
@@ -141,7 +141,7 @@ do -- laufende Fahrt und Fahrer
 	r.ns.Rider.Finish() finish(r, "8-done")
 	d.ns.Driver.Close() for _ = 1, 3 do d:Step(.3) end finish(d, "9-closed")
 end
-do -- Dienste
+do -- Services
 	local c = new(Mock.World(), { name = ME, class = "WARRIOR", money = 60 * G })
 	c.ns.Window.Show("services") c:Step(3)
 	hear(c, "portal", { { "Lirael Frostwick", 1, "open", 0, "Orgrimmar" }, { "Pip Sparkwell", 1.5, "open", 0, "Orgrimmar" }, { "Vaelin Mistral", 2, "busy", 1, "Undercity" } }, "Orgrimmar", "")
@@ -150,7 +150,7 @@ do -- Dienste
 	c:Click(c.ns.L.SVC_FOOD) finish(c, "10-food")
 	c:Click(c.ns.L.SVC_LOCK) finish(c, "11-lock")
 end
-do -- Einstellungen, leere Zustände, Verlauf
+do -- Settings, empty states, history
 	local c = new(Mock.World(), { name = ME, class = "WARLOCK" })
 	c.ns.Window.Show("settings") finish(c, "5-settings") c:Click(c.ns.L.SEG_DRIVER) c.ns.Set("greet", true) finish(c, "20-driver") c:Click(c.ns.L.SEG_APP) finish(c, "16-app")
 	c.ns.Window.Show("history") finish(c, "12-history-empty")

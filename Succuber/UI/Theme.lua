@@ -1,4 +1,4 @@
--- Aussehen: Farben, Schrift und wenige Bausteine. Alles andere im Fenster besteht daraus.
+-- Look: colors, font and a few building blocks. Everything else in the window is made of them.
 local _, ns = ...
 local T = {}
 ns.Theme = T
@@ -7,7 +7,7 @@ T.C = { yellow = { .965, .725, .04 }, ink = { .11, .04, .05 }, wine = { .227, .0
 local DIR = "Interface\\AddOns\\Succuber\\"
 T.ART = DIR .. "Art\\"
 
--- Eigene Schrift für lateinische Buchstaben, für alle anderen Schriften die des Spiels.
+-- Our own font for Latin letters, the game's font for all other scripts.
 local LATIN = { enUS = true, deDE = true, esES = true, frFR = true, itIT = true, ptBR = true }
 local FILE = { [false] = DIR .. "Fonts\\SairaCondensed-SemiBold.ttf", [true] = DIR .. "Fonts\\SairaCondensed-ExtraBold.ttf" }
 local fonts = {}
@@ -37,7 +37,7 @@ function T.Fill(parent, color, layer, alpha)
 	t:SetColorTexture(c[1], c[2], c[3], alpha or 1)
 	return t
 end
--- Fläche mit runden Ecken: vier Viertelscheiben und drei Rechtecke. flat = unten eckig.
+-- Area with round corners: four quarter discs and three rectangles. flat = square at the bottom.
 local Round = {}
 Round.__index = Round
 function Round:SetAlpha(a) for _, t in ipairs(self.parts) do t:SetAlpha(a) end end
@@ -117,7 +117,7 @@ function T.Tip(frame, text)
 	frame:HookScript("OnLeave", function() GameTooltip:Hide() end)
 end
 
--- style: "main" gelb, "dark" dunkel, "soft" dunkel auf Schwarz, "ghost" nur Text, "mark" nur Text auf Gelb
+-- style: "main" yellow, "dark" dark, "soft" dark on black, "ghost" text only, "mark" text only on yellow
 function T.Button(parent, w, h, label, style, onClick, size)
 	local b = CreateFrame("Button", nil, parent)
 	b:SetSize(w, h)
@@ -148,7 +148,7 @@ function T.Button(parent, w, h, label, style, onClick, size)
 	return b
 end
 
--- e.keep: Fläche, die zum Feld gehört. Jeder andere Klick gibt die Tastatur wieder frei.
+-- e.keep: area that belongs to the field. Any other click releases the keyboard.
 function T.Edit(parent, w, h, hint, size, max)
 	local e = CreateFrame("EditBox", nil, parent)
 	e:SetSize(w, h)
@@ -169,7 +169,7 @@ function T.Edit(parent, w, h, hint, size, max)
 	return e
 end
 
--- Zeilenliste aus Karten mit Mausrad. draw(row, eintrag) füllt eine Zeile.
+-- List of card rows with mouse wheel. draw(row, item) fills one row.
 function T.List(parent, w, rows, height, build, draw)
 	local list = CreateFrame("Frame", nil, parent)
 	list:SetSize(w, rows * height)
@@ -208,7 +208,7 @@ function T.List(parent, w, rows, height, build, draw)
 	return list
 end
 
--- Schalter wie am Handy
+-- Switch like on a phone
 function T.Switch(parent, onClick)
 	local b = CreateFrame("Button", nil, parent)
 	b:SetSize(44, 24)
@@ -226,7 +226,7 @@ function T.Switch(parent, onClick)
 	return b
 end
 
--- Taxameter: die Zahl läuft zum neuen Betrag, statt zu springen.
+-- Taximeter: the number runs to the new amount instead of jumping.
 function T.Digits(parent, size)
 	local f = CreateFrame("Frame", nil, parent)
 	f.text = T.Text(f, size, "glow", true)

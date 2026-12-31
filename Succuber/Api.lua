@@ -1,7 +1,7 @@
--- Schnittstelle für andere Addons. Alles nur lesen, buchen geht wie im Fenster.
---   Succuber.GetOffers(service [, place])  Kopie der Liste in der Reihenfolge aus Rank.lua
---   Succuber.GetRide()                     { stage, driver, price, service, position } oder nil
---   Succuber.Book(place [, driver])        bucht eine Beschwörung; gibt ok, Grund zurück
+-- Interface for other addons. Read-only, booking works the same way as in the window.
+--   Succuber.GetOffers(service [, place])  copy of the list in the order set by Rank.lua
+--   Succuber.GetRide()                     { stage, driver, price, service, position } or nil
+--   Succuber.Book(place [, driver])        books a summon; returns ok, reason
 --   Succuber.Listen(event, fn)             event: "OFFERS", "RIDE", "DRIVE"
 local _, ns = ...
 local PUBLIC = { OFFERS = true, RIDE = true, DRIVE = true }

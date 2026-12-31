@@ -1,4 +1,4 @@
--- Handel: merkt sich, wer wie viel Gold gibt, und meldet erst, wenn der Handel wirklich durch ist.
+-- Trade: remembers who gives how much gold and only reports once the trade has really gone through.
 local _, ns = ...
 local Trade = {}
 ns.Trade = Trade
@@ -7,7 +7,7 @@ local function look()
 	local t = Trade.now
 	if not t then return end
 	local got, gave = ns.Call(GetTargetTradeMoney), ns.Call(GetPlayerTradeMoney)
-	-- Beim Schließen meldet das Spiel oft schon 0. Der letzte echte Betrag zählt.
+	-- On closing, the game often already reports 0. The last real amount counts.
 	if not t.closed then t.got, t.gave = got or t.got, gave or t.gave end
 	ns.Fire("TRADE_LOOK", t)
 end
@@ -44,7 +44,7 @@ end)
 ns.On("UI_INFO_MESSAGE", function(_, msg)
 	if msg and msg == ERR_TRADE_COMPLETE then done() end
 end)
--- Rückfallebene: Der Geldbeutel hat sich genau um den Handelsbetrag geändert.
+-- Fallback: the player's money changed by exactly the trade amount.
 ns.On("PLAYER_MONEY", function()
 	local t = Trade.now
 	if t and t.closed and (t.got > 0 or t.gave > 0) and (ns.Call(GetMoney) or 0) - t.purse == t.got - t.gave then done() end

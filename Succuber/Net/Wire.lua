@@ -1,9 +1,9 @@
--- Nachrichtenformat: ART~1~feld~feld… Höchstens 250 Zeichen, "~", "|" und Steuerzeichen kommen in Feldern nicht vor.
+-- Message format: KIND~1~field~field… At most 250 characters; "~", "|" and control characters do not occur in fields.
 local _, ns = ...
 local Wire = {}
 ns.Wire = Wire
 
--- "own" ist das eigene Netz. "open" ist das ältere, von mehreren Addons gemeinsam genutzte Netz für Beschwörungen.
+-- "own" is our own network. "open" is the older network for summons that several addons share.
 Wire.NETS = {
 	own = { id = "own", prefix = "SUCCUBER" },
 	open = { id = "open", prefix = "WUBER" },

@@ -1,4 +1,4 @@
--- Nachgestellte Rahmen und Texturen
+-- Simulated frames and textures
 local Mock = {}
 local function nop() end
 local Region = {}
@@ -6,7 +6,7 @@ Region.__index = function(t, k)
 	local v = Region[k]
 	if k == "SetColorTexture" and t.kind ~= "texture" then return nil end
 	if v == nil and type(k) == "string" and k:match("^[A-Z]") then
-		error("Methode im Nachbau unbekannt: " .. k, 2)
+		error("method unknown to the mock: " .. k, 2)
 	end
 	return v
 end
@@ -72,11 +72,11 @@ function Region:SetShown(v) if v then self:Show() else self:Hide() end end
 function Region:SetScript(n, fn) self.scripts[n] = fn end
 function Region:RegisterEvent(e) self.events[e] = true end
 function Region:EnableKeyboard(v)
-	assert(not self.client.combat, "EnableKeyboard im Kampf ist gesperrt")
+	assert(not self.client.combat, "EnableKeyboard is blocked in combat")
 	self.keyboard = v
 end
 function Region:SetPropagateKeyboardInput(v)
-	assert(not self.client.combat, "SetPropagateKeyboardInput im Kampf ist gesperrt")
+	assert(not self.client.combat, "SetPropagateKeyboardInput is blocked in combat")
 	self.propagate = v
 end
 function Region:SetTexture(f, _, _, filter) self.file, self.filter, self.color = f, filter, nil return true end
@@ -86,7 +86,7 @@ function Region:SetDrawLayer(l, s) self.layer, self.sub = l, s end
 function Region:SetFont(f, s) assert(f and s > 0) self.font, self.size = f, s return true end
 function Region:SetFontObject(o) self.font, self.size = o.font, o.size end
 function Region:SetText(t)
-	assert(self.font or self.template or self.kind == "frame", "Text ohne Schrift")
+	assert(self.font or self.template or self.kind == "frame", "text without a font")
 	self.text = t and tostring(t) or ""
 	if self.type == "EditBox" and self.scripts.OnTextChanged then self.scripts.OnTextChanged(self, false) end
 end
@@ -101,7 +101,7 @@ function Region:SetHorizTile(v) self.tile = v end
 function Region:SetAlpha(a) self.alpha = a end
 function Region:SetVertexColor(r, g, b) self.tint = { r, g, b } end
 function Region:SetAttribute(k, v)
-	assert(not self.client.combat, "SetAttribute im Kampf ist gesperrt")
+	assert(not self.client.combat, "SetAttribute is blocked in combat")
 	self.attr = self.attr or {}
 	self.attr[k] = v
 end

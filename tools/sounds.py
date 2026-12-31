@@ -1,4 +1,4 @@
-"""Eigene Töne rechnerisch erzeugen: Hupe, Klingel, Kasse. python -I tools/sounds.py (braucht ffmpeg)"""
+"""Generate our own sounds by calculation: horn, bell, cash register. python -I tools/sounds.py (needs ffmpeg)"""
 import math, os, random, struct, subprocess, wave
 R = 44100; random.seed(3)
 def mix(n): return [0.0] * int(R * n)
@@ -10,7 +10,7 @@ env = lambda t, d, a=.012, r=.05: min(1, t / a) * min(1, max(0, d - t) / r)
 def horn():
     b = mix(.62)
     for at, d in ((0, .15), (.21, .36)):
-        for f in (392, 494):   # zwei Töne wie eine alte Taxihupe
+        for f in (392, 494):   # two notes like an old taxi horn
             add(b, at, d, lambda t, f=f, d=d: env(t, d) * sum(sin(f * k, t) / k ** 1.25 for k in range(1, 9)) * .16)
     return b
 def bell():

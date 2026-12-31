@@ -1,4 +1,4 @@
--- Wer gerade etwas anbietet. Jeder Eintrag gilt nur, solange der Anbieter sich meldet.
+-- Who is offering something right now. An entry is only valid while its owner keeps reporting.
 local _, ns = ...
 local Directory = { offers = {}, closed = {} }
 ns.Directory = Directory
@@ -6,12 +6,12 @@ ns.Directory = Directory
 local function slot(svc, key) return svc .. ":" .. key end
 function Directory.Get(svc, name) return Directory.offers[slot(svc, ns.Key(name))] end
 
--- o: svc, name, place, map, x, y, price, state, queue, net, told (aus zweiter Hand), note, detail
+-- o: svc, name, place, map, x, y, price, state, queue, net, told (second-hand), note, detail
 function Directory.Hear(o)
 	local key, now = ns.Key(o.name), GetTime()
 	if not key or key == ns.Key(ns.Me()) or ns.Block.Is(key) then return end
 	local id = slot(o.svc, key)
-	-- Wer sich abgemeldet hat, kommt durch Hörensagen nicht zurück.
+	-- Whoever signed off does not come back through hearsay.
 	if o.told and (Directory.closed[key] or 0) > now then return end
 	if not o.told then Directory.closed[key] = nil end
 	local old = Directory.offers[id]
@@ -42,7 +42,7 @@ function Directory.IsDriver(name)
 	return false
 end
 
--- Liste und Zahlen kommen aus demselben Lauf, damit Überschrift und Zeilen immer zusammenpassen.
+-- List and counts come from the same pass, so the heading and the rows always match.
 function Directory.List(svc, want, maxFare)
 	local out, count, now = {}, { open = 0, total = 0, hidden = 0 }, GetTime()
 	for id, o in pairs(Directory.offers) do
@@ -77,7 +77,7 @@ function Directory.List(svc, want, maxFare)
 	table.sort(out, function(a, b) return ns.Rank.Before(a, b, fav) end)
 	return out, count
 end
--- Freie Beschwörer genau an diesem Ort (bei Gebieten: im ganzen Gebiet) und der günstigste Preis
+-- Free summoners exactly at this place (for zones: in the whole zone) and the lowest price
 function Directory.Free(place, maxFare)
 	local n, low, now = 0, nil, GetTime()
 	for _, o in pairs(Directory.offers) do

@@ -1,4 +1,4 @@
--- Kurze Meldung wie am Handy oben am Bildschirm, auf Wunsch mit einem Knopf.
+-- Short message at the top of the screen like on a phone, with a button if wanted.
 local _, ns = ...
 local T = ns.Theme
 local f, waiting = nil, {}

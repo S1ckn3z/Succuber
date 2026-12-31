@@ -1,4 +1,4 @@
--- Knopf an der Minikarte und Eintrag im Addon-Menü des Spiels.
+-- Minimap button and entry in the game's addon menu.
 local _, ns = ...
 local b
 local function place()
@@ -7,7 +7,7 @@ local function place()
 	b:ClearAllPoints()
 	b:SetPoint("CENTER", Minimap, "CENTER", math.cos(a) * r, math.sin(a) * r)
 end
--- Links die Fahrgastseite, rechts die Fahrerseite. Ist sie schon offen, schließt derselbe Klick das Handy.
+-- Left opens the rider page, right the driver page. If it is already open, the same click closes the phone.
 local function click(_, button)
 	local page = button == "RightButton" and "drive" or "ride"
 	if ns.Window.IsOpen() and ns.Window.current == page then ns.Window.Toggle() else ns.Window.Show(page) end

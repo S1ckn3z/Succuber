@@ -1,10 +1,10 @@
--- Nachgestellte WoW-Welt: mehrere Clients mit Kanälen, Flüstern, Gruppe, Beschwörung und Handel.
--- Jeder Client lädt das ganze Addon in einer eigenen Umgebung.
+-- Simulated WoW world: several clients with channels, whispers, groups, summons and trades.
+-- Every client loads the whole addon in its own environment.
 local Mock = assert(loadfile("tests/region.lua"))()
 local region = Mock.region
 local DIR = "Succuber/"
 local function nop() end
-Mock.SECRET = setmetatable({}, { __eq = function() error("geheimer Wert verglichen") end })
+Mock.SECRET = setmetatable({}, { __eq = function() error("secret value compared") end })
 
 function Mock.World() return { clients = {}, sent = {} } end
 local function key(n) return (n:gsub("%-", " "):lower()) end
@@ -89,7 +89,7 @@ function Mock.New(w, o)
 	G.C_FriendList = { GetNumFriends = function() return #(o.friends or {}) end, GetFriendInfoByIndex = function(i) return { name = o.friends[i] } end }
 	G.PlaySound = function(id) c.sounds[#c.sounds + 1] = id end
 	G.PlaySoundFile = function(f)
-		local h = assert(io.open((f:gsub("Interface\\AddOns\\", ""):gsub("\\", "/")), "rb"), "Ton fehlt: " .. f)
+		local h = assert(io.open((f:gsub("Interface\\AddOns\\", ""):gsub("\\", "/")), "rb"), "missing sound: " .. f)
 		h:close()
 		c.sounds[#c.sounds + 1] = f:match("([^\\]+)%.ogg$")
 	end
@@ -106,7 +106,7 @@ function Mock.New(w, o)
 	G.ReloadUI = nop
 	G.hooksecurefunc = function(t, n, fn) local old = t[n] t[n] = function(...) old(...) fn(...) end end
 
-	-- Kanäle und Addon-Nachrichten
+	-- Channels and addon messages
 	local function index(name) for i = 1, 20 do if c.channels[i] == name then return i end end end
 	G.GetChannelList = function()
 		if o.noChannels then return end
@@ -117,11 +117,11 @@ function Mock.New(w, o)
 	G.GetServerTime = function() return 1798700000 + math.floor(c.now) end
 	G.GetChannelName = function(n) return index(n) or 0 end
 	G.JoinTemporaryChannel = function(n)
-		assert(c.instance ~= "pvp", "Kanalbefehl im Schlachtfeld")
+		assert(c.instance ~= "pvp", "channel command in a battleground")
 		if w.dead and w.dead[n] then return end
 		c.joins = (c.joins or 0) + 1
 		if w.locked and w.locked[n] then c:Fire("CHANNEL_PASSWORD_REQUEST", n) return end
-		-- Wie im Spiel: Ein abgewiesener Kanal bleibt bis zum Ausloggen in der Liste stehen, Verlassen wirkt nicht.
+		-- As in the game: a refused channel stays in the list until logout, leaving it has no effect.
 		local i = index(n)
 		if i and not c.refused[n] then return end
 		if not i then for k = 1, 20 do if not c.channels[k] then i = k break end end end
@@ -131,12 +131,12 @@ function Mock.New(w, o)
 	end
 	c.refused = {}
 	G.LeaveChannelByName = function(n)
-		assert(c.instance ~= "pvp", "Kanalbefehl im Schlachtfeld")
+		assert(c.instance ~= "pvp", "channel command in a battleground")
 		local i = index(n) or c.channels[tonumber(n)] and tonumber(n)
 		if i and not c.refused[c.channels[i]] then c.channels[i] = nil end
 	end
 	G.C_ChatInfo = { RegisterAddonMessagePrefix = nop, SendAddonMessage = function(prefix, text, kind, target)
-		assert(#text <= 255 and not text:find("[|%c]"), "ungültige Nachricht: " .. text)
+		assert(#text <= 255 and not text:find("[|%c]"), "invalid message: " .. text)
 		if c.lockdown then return 11 end
 		w.sent[#w.sent + 1] = { from = c.name, prefix = prefix, text = text, kind = kind, to = target, at = c.now }
 		if kind == "WHISPER" then
@@ -144,7 +144,7 @@ function Mock.New(w, o)
 			if not t or not t.online then c:Fire("CHAT_MSG_SYSTEM", G.ERR_CHAT_PLAYER_NOT_FOUND_S:format(target)) return 0 end
 			t.inbox[#t.inbox + 1] = { prefix, text, kind, c.name }
 		else
-			local name = assert(c.channels[target], "falsche Kanalnummer")
+			local name = assert(c.channels[target], "wrong channel number")
 			for _, t in ipairs(w.clients) do
 				if t.opt.faction == o.faction then
 					for i = 1, 20 do if t.channels[i] == name and not t.refused[name] and not (w.full and w.full(name, t, c)) then t.inbox[#t.inbox + 1] = { prefix, text, kind, c.name, "", 0, i, name } end end
@@ -154,7 +154,7 @@ function Mock.New(w, o)
 		return 0
 	end }
 
-	-- Gruppe
+	-- Group
 	local function roster(g) for _, m in ipairs({ unpack(g) }) do m:Fire("GROUP_ROSTER_UPDATE") end end
 	local function leave(m)
 		local g = m.group
@@ -170,7 +170,7 @@ function Mock.New(w, o)
 	G.C_PartyInfo = { InviteUnit = function(n)
 		local t = Mock.Find(w, n)
 		if t and not t.group then t.invite = c t:Fire("PARTY_INVITE_REQUEST", c.name) end
-	end, ConvertToRaid = function() if not c.clicking then forbidden("ConvertToRaid ohne Klick")() end if c.group then c.group.raid = true end end }
+	end, ConvertToRaid = function() if not c.clicking then forbidden("ConvertToRaid without a click")() end if c.group then c.group.raid = true end end }
 	G.AcceptGroup = function()
 		local host = c.invite
 		if not host then return end
@@ -184,7 +184,7 @@ function Mock.New(w, o)
 	G.StaticPopup_Hide = function(which) c.hidden = which end
 	G.StaticPopup_Show = function(which, _, _, data) c.popup = { which, data } end
 
-	-- Beschwörung: Der Fahrer zaubert, der Gast bekommt die Frage.
+	-- Summon: the driver casts, the rider gets the question.
 	G.C_SummonInfo = { ConfirmSummon = function()
 		local from = c.summoner
 		if not from then return end
@@ -192,7 +192,7 @@ function Mock.New(w, o)
 		c.zone, c.x, c.y = from.zone, from.x, from.y
 		c.loading = c.now + 2
 	end }
-	-- Handel
+	-- Trade
 	local function tradeEvent(t, e, ...) t.a:Fire(e, ...) t.b:Fire(e, ...) end
 	G.InitiateTrade = function(u)
 		local t = unitClient(u)
@@ -204,14 +204,14 @@ function Mock.New(w, o)
 	end
 	G.GetTargetTradeMoney = function() return c.tr and c.tr.money[c.trade.other] or 0 end
 	G.GetPlayerTradeMoney = function() return c.tr and c.tr.money[c] or 0 end
-	-- Diese Aufrufe verbietet das Spiel jedem Addon, auch bei einem Klick. ns.Call fängt Fehler ab, deshalb werden sie notiert.
+	-- The game forbids these calls to every addon, even on a click. ns.Call catches errors, so they are recorded.
 	G.TradeFrameTradeButton = { press = function() c:AcceptTrade() end }
-	local function forbidden(name) return function() c.errors[#c.errors + 1] = "verboten: " .. name error("verboten") end end
+	local function forbidden(name) return function() c.errors[#c.errors + 1] = "verboten: " .. name error("forbidden") end end
 	G.C_TradeInfo = { SetTradeMoney = forbidden("SetTradeMoney") }
 	G.MoneyInputFrame_SetCopper, G.AcceptTrade, G.SendChatMessage = forbidden("SetCopper"), forbidden("AcceptTrade"), forbidden("SendChatMessage")
 	function c:Pay(n) self.tr.money[self] = n tradeEvent(self.tr, "TRADE_MONEY_CHANGED") end
 	function c:AcceptTrade()
-		local tr = assert(self.tr, "kein Handel offen")
+		local tr = assert(self.tr, "no trade open")
 		tr.ok[self] = true
 		if not (tr.ok[tr.a] and tr.ok[tr.b]) then return end
 		local ma, mb = tr.money[tr.a], tr.money[tr.b]
@@ -251,17 +251,17 @@ function Mock.New(w, o)
 			if r.scripts.OnUpdate and Mock.visible(r) then r.scripts.OnUpdate(r, dt) end
 		end
 	end
-	-- Klick auf den Taxameter: erst das Makro (vom Spiel ausgeführt), dann PostClick.
+	-- Click on the taximeter: first the macro (run by the game), then PostClick.
 	function c:Meter()
-		local b = assert(G.SuccuberMeter, "kein Taxameter")
-		assert(Mock.visible(b), "Taxameter unsichtbar")
+		local b = assert(G.SuccuberMeter, "no taximeter")
+		assert(Mock.visible(b), "taximeter not visible")
 		local macro = b.attr.macrotext or ""
 		if not self.combat then
 			for line in macro:gmatch("[^\n]+") do
 				local cmd, arg = line:match("^(/%S+)%s*(.*)$")
 				if cmd == "/target" then
 					local unit = arg:match("^%[@(%w+)%]$")
-					assert(unit or not arg:find("^party%d") and not arg:find("^raid%d"), "Ziel ohne [@…]: " .. arg)
+					assert(unit or not arg:find("^party%d") and not arg:find("^raid%d"), "target without [@…]: " .. arg)
 					c.target = unit and unitClient(unit) or Mock.Find(w, arg)
 				elseif cmd == "/w" then assert(#line <= 255) w.whispers = w.whispers or {} table.insert(w.whispers, arg)
 				elseif cmd == "/uninvite" then leave(Mock.Find(w, arg))
@@ -274,7 +274,7 @@ function Mock.New(w, o)
 					end)
 					c:Fire("BAG_UPDATE_DELAYED")
 				elseif cmd == "/cast" then c:Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "x", tonumber(arg:match("%d+")))
-				else assert(cmd == "/dismount", "unbekannter Befehl: " .. line) end
+				else assert(cmd == "/dismount", "unknown command: " .. line) end
 			end
 			if b.attr.type == "click" then b.attr.clickbutton.press() end
 		end
@@ -291,7 +291,7 @@ function Mock.New(w, o)
 				return
 			end
 		end
-		error("Knopf nicht sichtbar oder gesperrt: " .. label, 2)
+		error("button not visible or disabled: " .. label, 2)
 	end
 	function c:Texts()
 		local out = {}

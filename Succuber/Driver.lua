@@ -1,4 +1,4 @@
--- Fahrer: offen oder zu, Warteschlange, nächster Schritt.
+-- Driver: open or closed, queue, next step.
 local _, ns = ...
 local Driver = { queue = {}, earned = 0, rides = 0, owed = {} }
 ns.Driver = Driver
@@ -10,7 +10,7 @@ function Driver.Services()
 	end
 	return out
 end
--- Klasse allein genügt nicht: Den Zauber muss man auch gelernt haben, in irgendeinem Rang.
+-- The class alone is not enough: the spell must also be learned, in any rank.
 local SPELLS = { summon = { ns.RITUAL }, lock = { 1804 }, portal = {},
 	food = { 5504, 587, 5505, 597, 5506, 990, 6127, 6129, 10138, 10144, 10139, 10145, 10140, 28612 } }
 for _, id in pairs(ns.PORTALS) do table.insert(SPELLS.portal, id) end
@@ -19,7 +19,7 @@ function Driver.Can(svc)
 	for _, id in ipairs(SPELLS[svc]) do if ns.Knows(id) then return true end end
 	return false
 end
--- nil: es kann losgehen (oder die Klasse fährt gar nicht), sonst der Name des Zaubers, der noch fehlt
+-- nil: ready to go (or the class does not drive at all), otherwise the name of the spell still missing
 function Driver.Missing()
 	local list = Driver.Services()
 	for _, svc in ipairs(list) do if Driver.Can(svc) then return nil end end
@@ -31,7 +31,7 @@ function Driver.Any()
 	for _, svc in ipairs(Driver.Services()) do if Driver.Serves(svc) then return true end end
 	return false
 end
--- Den letzten Dienst ausschalten heißt Feierabend; wer schon wartet, wird noch gefahren.
+-- Switching off the last service means closing time; whoever is already waiting still gets their ride.
 ns.Listen("SETTING", function(key)
 	if key ~= "serve" or not Driver.open or Driver.last or Driver.Any() then return end
 	Driver.LastRide()
@@ -42,7 +42,7 @@ local function changed(beacon)
 	if beacon then ns.Fire("BEACON") end
 end
 
--- Seelensplitter: unter der Reserve macht das Taxi Pause und öffnet wieder, sobald genug da sind.
+-- Soul shards: below the reserve the taxi takes a break and reopens as soon as there are enough.
 function Driver.Shards()
 	return ns.Call(C_Item and C_Item.GetItemCount, ns.SHARD) or 0
 end
@@ -59,7 +59,7 @@ function Driver.CheckShards()
 	if low then ns.Toast(Driver.ShardText()) end
 	changed(true)
 end
--- In Dungeons, Schlachtzügen und Schlachtfeldern macht das Taxi von selbst Pause.
+-- In dungeons, raids and battlegrounds the taxi takes a break by itself.
 function Driver.CheckInside()
 	local inside = Driver.open and ns.Get("pauseInside") and ns.Call(IsInInstance) or false
 	if inside == (Driver.inside or false) then return end
@@ -67,7 +67,7 @@ function Driver.CheckInside()
 	if inside then ns.Toast(ns.L.TOAST_INSIDE) end
 	changed(true)
 end
--- Standort neu lesen. Gibt true zurück, wenn sich Ort oder Karte geändert haben.
+-- Read the location again. Returns true if the place or the map has changed.
 function Driver.Locate()
 	local place, map, x, y = ns.Places.Here()
 	if not map then return false end
@@ -77,7 +77,7 @@ function Driver.Locate()
 end
 function Driver.Open()
 	if #Driver.Services() == 0 or Driver.Missing() then return false end
-	-- Alles ausgeschaltet: Wer öffnet, will fahren. Also wieder anbieten, was man kann.
+	-- Everything switched off: whoever opens wants to drive. So offer again what they can do.
 	if not Driver.Any() then
 		for _, svc in ipairs(Driver.Services()) do if Driver.Can(svc) then ns.SetFor("serve", svc, true) end end
 	end
@@ -97,7 +97,7 @@ function Driver.Close()
 	changed()
 end
 function Driver.TogglePause() Driver.paused = not Driver.paused changed(true) end
--- Letzte Fahrt: nichts Neues annehmen, die Schlange abarbeiten, dann schließen.
+-- Last ride: accept nothing new, work through the queue, then close.
 function Driver.LastRide()
 	Driver.last = not Driver.last
 	if Driver.last and #Driver.queue == 0 then return Driver.Close() end
@@ -110,7 +110,7 @@ function Driver.Find(name)
 		if r.key == key then return r, i end
 	end
 end
--- Wer aus dem Chat kommt, hat kein Addon und bekommt keine Addon-Nachrichten.
+-- Riders who come from chat have no addon and get no addon messages.
 function Driver.Say(r, kind, ...) if r.net then ns.Outbox.Whisper(r.net, r.name, kind, r.id, ...) end end
 function Driver.Positions()
 	for i, r in ipairs(Driver.queue) do
@@ -128,7 +128,7 @@ function Driver.Remove(r, reason)
 	changed(true)
 end
 
--- Eine Anfrage. Gibt "ok" und die Fahrt zurück, sonst den Ablehnungsgrund (bei "price" dazu den verlangten Preis).
+-- A request. Returns "ok" and the ride, otherwise the reason for refusing (for "price" also the price asked).
 function Driver.Request(name, net, id, o)
 	local old = Driver.Find(name)
 	if not Driver.open then return "closed" end
@@ -160,16 +160,16 @@ function Driver.Request(name, net, id, o)
 	return "ok", r
 end
 function Driver.TakeChat(name, svc, place)
-	return Driver.Request(name, nil, nil, { svc = svc, price = math.huge, -- der Preis des Fahrers gilt
+	return Driver.Request(name, nil, nil, { svc = svc, price = math.huge, -- the driver's price counts
 		count = 1, dest = place and place.en or "", detail = svc == "portal" and place.id or svc == "food" and "both" or "", chat = true })
 end
--- Begrüßung: Sie geht als Makro mit dem Klick auf den Taxameter hinaus, nie von allein.
+-- Greeting: it goes out as a macro with the click on the taximeter, never by itself.
 function Driver.Greeting(r)
 	local place = Driver.open and Driver.place or ns.Places.Here()
 	local fill = { name = ns.PlainName(r.name), place = place and place.label or "?", price = ns.Money(r.price, true) .. "g" }
 	local text = (ns.Get("greetText") or ns.L.GREET_DEFAULT):gsub("{(%a+)}", fill):gsub("[|%c]", " ")
 	local line = "/w " .. ns.MacroName(r.name) .. " " .. text
-	-- Ein Makro fasst 255 Zeichen. Nicht mitten in einem Buchstaben kürzen.
+	-- A macro holds 255 characters. Do not cut in the middle of a character.
 	while #line > 250 do line = line:gsub("[%z\1-\127\194-\244][\128-\191]*$", "") end
 	return line
 end
@@ -193,7 +193,7 @@ function Driver.OnConfirmed(name, id)
 	if r and r.id == id then r.confirmed = true changed() end
 end
 
--- Helfer: alle in der Gruppe, die keine Fahrgäste sind
+-- Helpers: everyone in the group who is not a rider
 function Driver.Helpers()
 	local out, raid = {}, ns.Call(IsInRaid)
 	local n = ns.Call(GetNumGroupMembers) or 0
@@ -216,7 +216,7 @@ function Driver.Paid(r, amount)
 		ns.History.Add({ role = "driver", svc = r.svc, name = r.name, place = r.dest, price = r.paid, result = "done" })
 		Driver.Say(r, "S", "paid")
 		ns.Sound(false, "till")
-		-- Essen und Schlösser brauchen keine Gruppe: damit ist die Bestellung erledigt.
+		-- Food and lockpicking need no group: the order is done with this.
 		if r.svc == "food" or r.svc == "lock" then Driver.Remove(r) end
 	end
 	changed()
@@ -230,7 +230,7 @@ ns.Listen("TRADED", function(name, got, gave)
 		changed()
 	end
 end)
--- Der Fahrgast hat einem Helfer statt dem Fahrer gezahlt.
+-- The rider paid a helper instead of the driver.
 function Driver.OnHelperPaid(name, id, helper, amount)
 	local r = Driver.Find(name)
 	if not r or r.id ~= id or not ns.UnitOf(helper) then return end
@@ -278,7 +278,7 @@ ns.On("UNIT_SPELLCAST_SUCCEEDED", function(unit, _, spell)
 	end
 end)
 
--- Vor der Beschwörung prüfen, was schiefgehen würde.
+-- Check before the summon what would go wrong.
 local function check(r, unit)
 	if ns.Call(UnitIsConnected, unit) == false then return "WARN_OFFLINE" end
 	if ns.Call(UnitIsDeadOrGhost, unit) then return "WARN_DEAD" end
@@ -290,13 +290,13 @@ local function near(unit)
 	return ns.Call(CheckInteractDistance, unit, 2) == true
 end
 
--- Der nächste Schritt für den einen Knopf: { act, rider, macro oder click, warn }
+-- The next step for the one button: { act, rider, macro or click, warn }
 function Driver.Next()
 	if not Driver.open then return nil end
 	local t = ns.Trade.now
 	if t and not t.closed then
 		local r = Driver.Find(t.name)
-		-- Der Klick wird an den Handeln-Knopf des Spiels weitergereicht. Fragt das Spiel noch einmal nach, reicht ein zweiter Klick.
+		-- The click is passed on to the game's trade button. If the game asks again, a second click is enough.
 		if r and (t.got or 0) >= r.price - r.paid and r.price - r.paid > 0 and t.mine ~= 1 then
 			return { act = "accept", rider = r, click = TradeFrameTradeButton }
 		end
@@ -315,7 +315,7 @@ function Driver.Next()
 				local warn = check(r, unit)
 				local macro = "/dismount\n/target [@" .. unit .. "]\n/cast " .. (ns.SpellName(ns.RITUAL) or "Ritual of Summoning")
 				summon = { act = "summon", rider = r, macro = macro, warn = warn }
-				-- Wer offline oder tot ist, hält die anderen nicht auf.
+				-- Whoever is offline or dead does not hold up the others.
 				if warn == "WARN_OFFLINE" or warn == "WARN_DEAD" then Driver.skipped, summon = summon, nil end
 			end
 		elseif r.svc == "portal" and unit then
@@ -334,13 +334,13 @@ function Driver.Next()
 	end
 	return { act = "wait", rider = Driver.queue[1] }
 end
--- Was der Klick außer dem Makro noch tut (nichts davon ist im Kampf erlaubt oder nötig).
+-- What the click does besides the macro (none of it is allowed or needed in combat).
 function Driver.After(plan)
 	local r = plan.rider
 	if (plan.act == "invite" or plan.act == "whisper") and plan.macro then r.greeted = true end
 	if plan.act == "invite" then
 		if (ns.Call(GetNumGroupMembers) or 0) >= 5 and not ns.Call(IsInRaid) then ns.Call(C_PartyInfo.ConvertToRaid) end
-		-- Erst merken, dann einladen: Wer sofort annimmt, darf nicht auf "eingeladen" zurückfallen.
+		-- Record first, then invite: whoever accepts at once must not fall back to "invited".
 		r.stage, r.at = "invited", GetTime()
 		Driver.Say(r, "S", "invited")
 		ns.Call(C_PartyInfo.InviteUnit, ns.MacroName(r.name))
@@ -355,9 +355,9 @@ end
 ns.Every(2, function()
 	if not Driver.open then return end
 	for _, r in ipairs(Driver.queue) do
-		-- Einladung abgelaufen: noch einmal anbieten.
+		-- Invitation expired: offer it again.
 		if r.stage == "invited" and GetTime() - r.at > 60 then r.stage = "waiting" end
-		-- Ohne Addon meldet niemand die Ankunft. Dann zählt, dass der Fahrgast neben dem Fahrer steht.
+		-- Without the addon nobody reports the arrival. Then what counts is that the rider stands next to the driver.
 		local unit = r.chat and r.stage == "summoning" and GetTime() - r.at > 5 and ns.UnitOf(r.name)
 		if unit and near(unit) then Driver.OnLanded(r.name, r.id) end
 	end
