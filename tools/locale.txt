@@ -1,0 +1,230 @@
+TAB_RIDE¦Summons¦Beschwörung¦Invocación¦Invocation¦소환
+TAB_SERVICES¦Services¦Dienste¦Servicios¦Services¦서비스
+TAB_DRIVE¦Drive¦Fahren¦Conducir¦Conduire¦운전
+TAB_HISTORY¦History¦Verlauf¦Historial¦Historique¦기록
+TAB_SETTINGS¦Settings¦Einstellungen¦Ajustes¦Réglages¦설정
+SVC_SUMMON¦Summon¦Beschwörung¦Invocación¦Invocation¦소환
+SVC_PORTAL¦Portal¦Portal¦Portal¦Portail¦차원문
+SVC_FOOD¦Food & water¦Essen & Trank¦Comida y agua¦Eau et repas¦음식과 물
+SVC_LOCK¦Lockpicking¦Schlösser¦Cerrajería¦Crochetage¦자물쇠 따기
+STATE_OPEN¦Free¦Frei¦Libre¦Libre¦대기 중
+STATE_BUSY¦Busy¦Besetzt¦Ocupado¦Occupé¦운행 중
+STATE_PAUSED¦On break¦Pause¦En pausa¦En pause¦휴식 중
+STATE_CLOSED¦Closed¦Geschlossen¦Cerrado¦Fermé¦닫힘
+N_WAITING¦%d waiting¦%d warten¦%d esperan¦%d en file¦%d명 대기
+WHERE_TO¦Where to?¦Wohin?¦¿Adónde?¦Où allez-vous ?¦어디로 갈까요?
+PLACE_FREE¦%d free¦%d frei¦%d libres¦%d libres¦대기 %d
+KIND_CITY¦City¦Stadt¦Ciudad¦Ville¦도시
+KIND_TOWN¦Town¦Ort¦Pueblo¦Bourg¦마을
+KIND_DUNGEON¦Dungeon¦Dungeon¦Mazmorra¦Donjon¦던전
+KIND_ZONE¦Zone¦Gebiet¦Zona¦Zone¦지역
+COUNT¦%d listed, %d free¦%d gelistet, %d frei¦%d en lista, %d libres¦%d listés, %d libres¦목록 %d, 대기 %d
+COUNT_HIDDEN¦%d above %s¦%d über %s¦%d por encima de %s¦%d au-dessus de %s¦%d명은 %s 초과
+EMPTY_CONNECT¦Tuning the taxi radio. This takes a few seconds.¦Der Taxifunk wird eingestellt. Das dauert ein paar Sekunden.¦Sintonizando la radio del taxi. Tarda unos segundos.¦Réglage de la radio du taxi. Quelques secondes suffisent.¦택시 무전을 맞추는 중입니다. 몇 초 걸립니다.
+EMPTY_SEARCH¦Looking for drivers. This can take up to a minute.¦Fahrer werden gesucht. Das kann bis zu einer Minute dauern.¦Buscando conductores. Puede tardar un minuto.¦Recherche de chauffeurs. Cela peut prendre une minute.¦기사를 찾는 중입니다. 최대 1분 정도 걸릴 수 있습니다.
+EMPTY_SUMMON¦No Warlock here right now. Try the zone name or a neighbouring town.¦Gerade kein Hexenmeister hier. Versuch das Gebiet oder einen Nachbarort.¦No hay brujos aquí ahora. Prueba con la zona o un pueblo vecino.¦Aucun démoniste ici pour l'instant. Essayez la zone ou un bourg voisin.¦지금 이곳에는 흑마법사가 없습니다. 지역이나 근처 마을로 찾아보세요.
+EMPTY_PORTAL¦No Mage is selling portals right now.¦Gerade verkauft kein Magier Portale.¦Ningún mago vende portales ahora.¦Aucun mage ne vend de portail pour l'instant.¦지금 차원문을 파는 마법사가 없습니다.
+EMPTY_FOOD¦No Mage is baking right now.¦Gerade backt kein Magier.¦Ningún mago está cocinando ahora.¦Aucun mage n'est aux fourneaux pour l'instant.¦지금 음식을 만드는 마법사가 없습니다.
+EMPTY_LOCK¦No Rogue is taking boxes right now.¦Gerade nimmt kein Schurke Kisten an.¦Ningún pícaro acepta cajas ahora.¦Aucun voleur ne prend de coffre pour l'instant.¦지금 상자를 받는 도적이 없습니다.
+EMPTY_HISTORY¦No rides yet. The first one goes here.¦Noch keine Fahrten. Hier landet die erste.¦Aún no hay viajes. Aquí irá el primero.¦Aucune course pour l'instant. La première apparaîtra ici.¦아직 이용 기록이 없습니다.
+METER_IDLE¦Meter off¦Taxameter aus¦Taxímetro parado¦Compteur éteint¦미터기 꺼짐
+PICK_FIRST¦Choose where to go, then a driver.¦Wähle ein Ziel und dann einen Fahrer.¦Elige un destino y luego un conductor.¦Choisissez une destination, puis un chauffeur.¦목적지를 고른 뒤 기사를 선택하세요.
+PAY_AFTER¦Pay after you arrive¦Zahlung nach der Ankunft¦Pagas al llegar¦Paiement à l'arrivée¦도착 후 결제
+PAY_MEET¦Pay when you meet¦Zahlung beim Treffen¦Pagas al encontraros¦Paiement sur place¦만나서 결제
+PER_PIECE¦%s each, %d in total¦je %s, insgesamt %d Stück¦%s cada uno, %d en total¦%s pièce, %d au total¦개당 %s, 총 %d개
+MEET_AT¦Meet at: %s¦Treffpunkt: %s¦Encuentro: %s¦Rendez-vous : %s¦만날 곳: %s
+WALK¦%d min walk¦%d Min. zu Fuß¦%d min a pie¦%d min à pied¦걸어서 %d분
+WALK_HERE¦right here¦ganz nah¦aquí mismo¦tout près¦바로 근처
+FOOD_BOTH¦Both¦Beides¦Ambos¦Les deux¦둘 다
+FOOD_FOOD¦Food¦Essen¦Comida¦Repas¦음식
+FOOD_WATER¦Water¦Wasser¦Agua¦Eau¦물
+HOW_MANY_BOXES¦How many boxes?¦Wie viele Kisten?¦¿Cuántas cajas?¦Combien de coffres ?¦상자는 몇 개인가요?
+BTN_CALL¦Call taxi¦Taxi rufen¦Llamar taxi¦Appeler un taxi¦택시 부르기
+SOS_TIP¦Books the cheapest free driver to your last or chosen place, never above your price limit.¦Bucht den günstigsten freien Fahrer zum gewählten oder letzten Ziel, nie über deinem Höchstpreis.¦Reserva el conductor libre más barato al destino elegido o al último, sin pasar de tu límite.¦Réserve le chauffeur libre le moins cher vers le lieu choisi ou le dernier, sans dépasser votre limite.¦선택한 곳이나 마지막 목적지로 가는 최저가 기사를 한도 안에서 예약합니다.
+BTN_CANCEL¦Cancel ride¦Fahrt abbrechen¦Cancelar viaje¦Annuler la course¦호출 취소
+BTN_COUNTER¦Pay %s¦Für %s fahren¦Pagar %s¦Payer %s¦%s 지불
+BTN_NEXT¦No, ask the next driver¦Nein, nächsten Fahrer fragen¦No, preguntar al siguiente¦Non, demander au suivant¦아니요, 다음 기사에게
+BTN_YES¦Accept¦Annehmen¦Aceptar¦Accepter¦수락
+BTN_TAKE¦Take ride¦Annehmen¦Aceptar¦Accepter¦태우기
+BTN_AGAIN¦Try again¦Nochmal versuchen¦Reintentar¦Réessayer¦다시 시도
+BTN_BACK¦Back to list¦Zurück zur Liste¦Volver a la lista¦Retour à la liste¦목록으로
+BTN_ACCEPT¦Accept summon¦Annehmen¦Aceptar¦Accepter¦소환 수락
+BTN_TRADE¦Open trade¦Handel öffnen¦Abrir comercio¦Ouvrir l'échange¦거래 열기
+BTN_ENTER¦Enter %s¦%s eintragen¦Poner %s¦Mettre %s¦%s 입력
+BTN_NOW_TRADE¦Now click Trade¦Jetzt Handeln klicken¦Pulsa Comerciar¦Cliquez sur Échanger¦이제 거래를 누르세요
+BTN_WAYPOINT¦Mark on map¦Auf Karte markieren¦Marcar en el mapa¦Marquer sur la carte¦지도에 표시
+BTN_WAIT¦Please wait¦Bitte warten¦Espera¦Patientez¦기다려 주세요
+BTN_SHOW¦Show¦Anzeigen¦Mostrar¦Afficher¦보기
+BTN_CONFIRM¦Correct¦Stimmt¦Correcto¦Exact¦맞음
+BTN_BLOCK¦Block¦Sperren¦Bloquear¦Bloquer¦차단
+BTN_RELOAD¦Save now¦Jetzt sichern¦Guardar¦Enregistrer¦지금 저장
+BTN_OPEN¦Open taxi¦Taxi öffnen¦Abrir taxi¦Ouvrir le taxi¦택시 열기
+BTN_CLOSE¦Close taxi¦Taxi schließen¦Cerrar taxi¦Fermer le taxi¦택시 닫기
+BTN_LAST¦Last ride¦Letzte Fahrt¦Último viaje¦Dernière course¦마지막 운행
+LAST_TIP¦Takes no new riders, finishes the queue, then closes by itself.¦Nimmt niemanden mehr an, arbeitet die Schlange ab und schließt dann von selbst.¦No acepta a nadie más, termina la cola y cierra solo.¦N'accepte plus personne, termine la file, puis ferme tout seul.¦새 손님을 받지 않고 대기열을 마친 뒤 자동으로 닫습니다.
+BTN_PAUSE¦Break¦Pause¦Pausa¦Pause¦휴식
+BTN_CLEAR¦Clear history¦Verlauf leeren¦Borrar¦Effacer¦기록 삭제
+BTN_SURE¦Really clear?¦Wirklich leeren?¦¿Seguro?¦Vraiment ?¦정말 삭제?
+BTN_REPORT¦Bug report¦Fehlerbericht¦Informe de error¦Rapport d'erreur¦오류 보고서
+BTN_UNBLOCK¦Block list¦Sperrliste¦Lista de bloqueo¦Liste de blocage¦차단 목록
+RIDE_ASKING¦Asking the driver…¦Der Fahrer wird gefragt …¦Preguntando al conductor…¦Demande au chauffeur…¦기사에게 문의 중…
+RIDE_COUNTER¦The driver asks for more than the list said. Do you agree?¦Der Fahrer verlangt mehr als in der Liste stand. Einverstanden?¦El conductor pide más de lo que decía la lista. ¿Aceptas?¦Le chauffeur demande plus que le prix affiché. D'accord ?¦기사가 목록보다 높은 요금을 원합니다. 동의하시나요?
+RIDE_ACCEPTED¦The driver said yes. The invite is on its way.¦Der Fahrer hat zugesagt. Die Einladung kommt gleich.¦El conductor ha aceptado. La invitación está en camino.¦Le chauffeur a accepté. L'invitation arrive.¦기사가 수락했습니다. 곧 초대가 옵니다.
+RIDE_MEET¦Accepted. Go to the meeting point and pay there.¦Zugesagt. Geh zum Treffpunkt und zahle dort.¦Aceptado. Ve al punto de encuentro y paga allí.¦Accepté. Rejoignez le point de rendez-vous et payez sur place.¦수락되었습니다. 만날 곳으로 가서 결제하세요.
+RIDE_INVITED¦You have an invite from your driver.¦Dein Fahrer hat dich eingeladen.¦Tu conductor te ha invitado.¦Votre chauffeur vous a invité.¦기사가 파티에 초대했습니다.
+RIDE_GROUPED¦You are in the group. Stay out of combat.¦Du bist in der Gruppe. Bleib außerhalb des Kampfes.¦Estás en el grupo. Evita el combate.¦Vous êtes dans le groupe. Évitez les combats.¦파티에 합류했습니다. 전투를 피하세요.
+RIDE_SUMMONING¦The portal is opening.¦Das Portal öffnet sich.¦El portal se está abriendo.¦Le portail s'ouvre.¦차원문이 열리고 있습니다.
+RIDE_POPUP¦Your taxi is here. Get in!¦Dein Taxi ist da. Einsteigen!¦Tu taxi ha llegado. ¡Sube!¦Votre taxi est là. Montez !¦택시가 도착했습니다. 타세요!
+RIDE_ARRIVED¦You have arrived. Now pay the driver.¦Du bist da. Jetzt den Fahrer bezahlen.¦Has llegado. Ahora paga al conductor.¦Vous êtes arrivé. Payez le chauffeur.¦도착했습니다. 기사에게 결제하세요.
+RIDE_DONE¦Paid. Your soul stays with you.¦Bezahlt. Deine Seele darfst du behalten.¦Pagado. Te quedas con tu alma.¦Payé. Vous gardez votre âme.¦결제 완료. 영혼은 가져가셔도 됩니다.
+QUEUE_POS¦Your place in the queue: %d¦Dein Platz in der Schlange: %d¦Tu lugar en la cola: %d¦Votre place dans la file : %d¦대기 순서: %d
+STEP_ASKING¦Request sent¦Anfrage gesendet¦Solicitud enviada¦Demande envoyée¦요청 보냄
+STEP_ACCEPTED¦Driver accepted¦Fahrer hat zugesagt¦Conductor confirmado¦Chauffeur confirmé¦기사 수락
+STEP_GROUPED¦In the group¦In der Gruppe¦En el grupo¦Dans le groupe¦파티 합류
+STEP_SUMMONING¦Summoned¦Beschworen¦Invocado¦Invoqué¦소환됨
+STEP_ARRIVED¦Arrive and pay¦Ankommen und zahlen¦Llegar y pagar¦Arriver et payer¦도착 및 결제
+STEP_PAY¦Meet and pay¦Treffen und zahlen¦Encontrarse y pagar¦Se retrouver et payer¦만나서 결제
+FAIL_NONE¦No free driver for this trip right now.¦Für diese Fahrt ist gerade kein Fahrer frei.¦No hay conductor libre para este viaje.¦Aucun chauffeur libre pour ce trajet.¦지금 이 구간에 빈 택시가 없습니다.
+FAIL_NOBODY¦Sorry, nobody could take you. Try again in a minute.¦Leider konnte dich niemand mitnehmen. Versuch es gleich noch einmal.¦Nadie ha podido llevarte. Prueba otra vez en un minuto.¦Personne n'a pu vous prendre. Réessayez dans une minute.¦태워 줄 기사가 없습니다. 잠시 후 다시 시도하세요.
+FAIL_BUSY¦The driver is busy.¦Der Fahrer ist beschäftigt.¦El conductor está ocupado.¦Le chauffeur est occupé.¦기사가 바쁩니다.
+FAIL_FULL¦The driver's queue is full.¦Die Schlange des Fahrers ist voll.¦La cola del conductor está llena.¦La file du chauffeur est pleine.¦대기열이 가득 찼습니다.
+FAIL_CLOSED¦The driver has closed.¦Der Fahrer hat geschlossen.¦El conductor ha cerrado.¦Le chauffeur a fermé.¦기사가 운행을 마쳤습니다.
+FAIL_BLOCKED¦This driver does not accept your request.¦Dieser Fahrer nimmt deine Anfrage nicht an.¦Este conductor no acepta tu solicitud.¦Ce chauffeur refuse votre demande.¦이 기사가 요청을 받지 않습니다.
+FAIL_PRICE¦The price went up, so nothing was booked.¦Der Preis ist gestiegen, deshalb wurde nichts gebucht.¦El precio ha subido, no se ha reservado nada.¦Le prix a augmenté, rien n'a été réservé.¦가격이 올라 예약하지 않았습니다.
+FAIL_SILENT¦The driver did not answer.¦Der Fahrer hat nicht geantwortet.¦El conductor no ha respondido.¦Le chauffeur n'a pas répondu.¦기사가 응답하지 않습니다.
+FAIL_OFFLINE¦The driver has gone offline.¦Der Fahrer ist offline.¦El conductor se ha desconectado.¦Le chauffeur est hors ligne.¦기사가 접속을 종료했습니다.
+FAIL_DRIVER¦The driver ended the ride.¦Der Fahrer hat die Fahrt beendet.¦El conductor ha terminado el viaje.¦Le chauffeur a mis fin à la course.¦기사가 운행을 종료했습니다.
+FAIL_REMOVED¦You are no longer in the driver's group.¦Du bist nicht mehr in der Gruppe des Fahrers.¦Ya no estás en el grupo del conductor.¦Vous n'êtes plus dans le groupe du chauffeur.¦더 이상 기사의 파티에 있지 않습니다.
+FAIL_GOLD¦You do not have enough gold for this.¦Dafür hast du nicht genug Gold.¦No tienes suficiente oro.¦Vous n'avez pas assez d'or.¦골드가 부족합니다.
+FAIL_ACTIVE¦You already have a ride.¦Du hast schon eine Fahrt.¦Ya tienes un viaje.¦Vous avez déjà une course.¦이미 이용 중인 택시가 있습니다.
+FAIL_TRIAL¦Trial accounts cannot send bookings. We prepared a whisper for you.¦Testkonten können nicht buchen. Wir haben dir eine Nachricht an den Fahrer vorbereitet.¦Las cuentas de prueba no pueden reservar. Te hemos preparado un susurro.¦Les comptes d'essai ne peuvent pas réserver. Un message est prêt pour vous.¦체험 계정은 예약할 수 없습니다. 귓속말을 준비해 두었습니다.
+FAIL_NOPLACE¦Choose a place first.¦Wähle zuerst ein Ziel.¦Elige primero un destino.¦Choisissez d'abord une destination.¦먼저 목적지를 고르세요.
+TRIAL_WHISPER¦Hi! Could I get a summon to %s for %sg?¦Hallo! Beschwörung nach %s für %s Gold, geht das?¦¡Hola! ¿Me invocas a %s por %s de oro?¦Salut ! Une invocation vers %s pour %s po ?¦안녕하세요! %s 소환 %s골드에 가능할까요?
+TIP_SEEN¦Last heard %d min ago¦Zuletzt gehört vor %d Min.¦Última señal hace %d min¦Dernier signe il y a %d min¦%d분 전 확인
+TIP_OWN¦Uses Succuber¦Nutzt Succuber¦Usa Succuber¦Utilise Succuber¦Succuber 사용
+TIP_OPEN¦Reached over the shared summon network¦Über das gemeinsame Beschwörungsnetz erreichbar¦Por la red compartida de invocaciones¦Via le réseau d'invocation partagé¦공용 소환망으로 연결
+TIP_TOLD¦Known from other drivers, not heard directly¦Von anderen Fahrern gemeldet, nicht selbst gehört¦Avisado por otros conductores¦Signalé par d'autres chauffeurs¦다른 기사가 알려 준 정보
+TIP_RIGHTCLICK¦Right-click for more¦Rechtsklick für mehr¦Clic derecho para más¦Clic droit pour plus¦우클릭: 더 보기
+TIP_IS_DRIVER¦This rider also drives¦Dieser Fahrgast fährt auch selbst¦Este pasajero también conduce¦Ce passager conduit aussi¦이 손님은 기사이기도 합니다
+MENU_FAV¦Add to favourites¦Zu Favoriten¦Añadir a favoritos¦Ajouter aux favoris¦즐겨찾기 추가
+MENU_UNFAV¦Remove favourite¦Favorit entfernen¦Quitar favorito¦Retirer des favoris¦즐겨찾기 해제
+MENU_NOTE¦Private note¦Private Notiz¦Nota privada¦Note privée¦개인 메모
+MENU_WHISPER¦Whisper¦Anflüstern¦Susurrar¦Chuchoter¦귓속말
+MENU_BLOCK¦Block¦Sperren¦Bloquear¦Bloquer¦차단
+MENU_UNBLOCK¦Unblock¦Entsperren¦Desbloquear¦Débloquer¦차단 해제
+NOTE_FOR¦Note about %s (only you can see it)¦Notiz zu %s (nur für dich sichtbar)¦Nota sobre %s (solo tú la ves)¦Note sur %s (visible par vous seul)¦%s 메모 (나만 볼 수 있음)
+WAYPOINT_SET¦Map pin set: %s¦Markierung gesetzt: %s¦Marca puesta: %s¦Repère placé : %s¦지도 표시: %s
+DRIVE_NOCLASS¦Warlocks, Mages and Rogues can drive. You can still book rides.¦Fahren können Hexenmeister, Magier und Schurken. Buchen kannst du trotzdem.¦Conducen brujos, magos y pícaros. Tú puedes reservar viajes.¦Démonistes, mages et voleurs peuvent conduire. Vous pouvez réserver.¦흑마법사, 마법사, 도적만 운전할 수 있습니다. 예약은 누구나 가능합니다.
+DRIVE_LEARN¦You need to learn this first: %s. Then you can drive. Booking works right away.¦Das musst du erst lernen: %s. Dann kannst du fahren. Buchen geht schon jetzt.¦Primero debes aprender: %s. Luego podrás conducir. Reservar ya funciona.¦À apprendre d'abord : %s. Ensuite, vous pourrez conduire. Vous pouvez déjà réserver.¦먼저 배워야 합니다: %s. 그러면 운전할 수 있습니다. 예약은 지금도 가능합니다.
+DRIVE_CLOSED¦Set your price and open the taxi. You will be listed at this place.¦Leg deinen Preis fest und öffne das Taxi. Du wirst an diesem Ort gelistet.¦Pon tu precio y abre el taxi. Aparecerás en este lugar.¦Fixez votre prix et ouvrez le taxi. Vous serez listé ici.¦가격을 정하고 택시를 여세요. 현재 위치로 목록에 표시됩니다.
+DRIVE_WAITING¦Open for business. Riders will show up here.¦Das Taxi ist offen. Fahrgäste erscheinen hier.¦Abierto. Los pasajeros aparecerán aquí.¦Le taxi est ouvert. Les passagers apparaîtront ici.¦영업 중입니다. 손님이 여기에 표시됩니다.
+STAND_AT¦Taxi stand: %s¦Taxistand: %s¦Parada: %s¦Station : %s¦승차장: %s
+STAND_UNKNOWN¦Taxi stand: unknown place¦Taxistand: Ort unbekannt¦Parada: lugar desconocido¦Station : lieu inconnu¦승차장: 알 수 없는 곳
+TODAY¦Today¦Heute¦Hoy¦Aujourd'hui¦오늘
+YESTERDAY¦Yesterday¦Gestern¦Ayer¦Hier¦어제
+DAY_RIDES¦Driven: %d, booked: %d¦Gefahren: %d, gebucht: %d¦Conducidos: %d, reservados: %d¦Conduites : %d, réservées : %d¦운행 %d, 이용 %d
+TODAY_RIDES¦Rides today: %d¦Fahrten heute: %d¦Viajes hoy: %d¦Courses du jour : %d¦오늘 운행: %d
+OWED¦You owe %s %s¦%s bekommt %s¦Debes a %s %s¦Vous devez à %s %s¦%s에게 줄 몫 %s
+USUAL¦Usual price now: %s¦Gerade üblich: %s¦Precio habitual: %s¦Prix courant : %s¦현재 평균가: %s
+SHARDS¦Soul Shards: %d¦Seelensplitter: %d¦Fragmentos de alma: %d¦Fragments d'âme : %d¦영혼의 조각: %d
+Q_WAITING¦Waiting¦Wartet¦Espera¦En attente¦대기
+Q_INVITED¦Invited¦Eingeladen¦Invitado¦Invité¦초대함
+Q_GROUPED¦In group¦In Gruppe¦En grupo¦En groupe¦파티 중
+Q_SUMMONING¦Summoned¦Beschworen¦Invocado¦Invoqué¦소환됨
+Q_ARRIVED¦Unpaid¦Unbezahlt¦Sin pagar¦À payer¦미결제
+Q_PAID¦Paid¦Bezahlt¦Pagado¦Payé¦결제됨
+Q_CANCELLED¦Cancelled¦Abgesagt¦Cancelado¦Annulé¦취소됨
+ACT_INVITE¦Invite¦Einladen¦Invitar¦Inviter¦초대
+ACT_WHISPER¦Say hello¦Begrüßen¦Saludar¦Saluer¦인사하기
+ACT_SUMMON¦Summon¦Beschwören¦Invocar¦Invoquer¦소환
+ACT_TRADE¦Trade¦Handeln¦Comerciar¦Échanger¦거래
+ACT_ACCEPT¦Take the gold¦Gold annehmen¦Aceptar oro¦Prendre l'or¦골드 받기
+ACT_REMOVE¦Say goodbye¦Verabschieden¦Despedir¦Dire au revoir¦배웅하기
+ACT_PORTAL¦Open portal¦Portal öffnen¦Abrir portal¦Ouvrir le portail¦차원문 열기
+ACT_WAIT¦Waiting¦Warten¦En espera¦En attente¦대기 중
+METER_TIP¦Your next step as a driver. Left-click does it. Drag with the right mouse button to move this.¦Dein nächster Schritt als Fahrer. Linksklick führt ihn aus. Zum Verschieben mit der rechten Maustaste ziehen.¦Tu siguiente paso como conductor. Clic izquierdo para hacerlo. Arrastra con el botón derecho para moverlo.¦Votre prochaine étape de chauffeur. Clic gauche pour l'exécuter. Glissez avec le bouton droit pour déplacer.¦기사로서 할 다음 단계입니다. 좌클릭: 실행. 우클릭 드래그: 이동.
+METER_PHONE¦Open or close the phone¦Handy öffnen oder schließen¦Abrir o cerrar el teléfono¦Ouvrir ou fermer le téléphone¦휴대폰 열기/닫기
+METER_HIDE¦Hide. It comes back with the next rider, or when you open the driver page.¦Ausblenden. Kommt mit dem nächsten Fahrgast zurück oder wenn du die Fahrerseite öffnest.¦Ocultar. Vuelve con el próximo pasajero o al abrir la página de conductor.¦Masquer. Revient avec le prochain passager ou à l'ouverture de la page chauffeur.¦숨기기. 다음 손님이 오거나 기사 화면을 열면 다시 나타납니다.
+WARN_OFFLINE¦Rider is offline¦Fahrgast ist offline¦El pasajero está desconectado¦Passager hors ligne¦손님 접속 종료
+WARN_DEAD¦Rider is dead¦Fahrgast ist tot¦El pasajero está muerto¦Le passager est mort¦손님이 죽었습니다
+WARN_NOSHARD¦No Soul Shard left¦Kein Seelensplitter mehr¦Sin fragmentos de alma¦Plus de fragment d'âme¦영혼의 조각 없음
+WARN_HELPERS¦Two helpers must click the portal¦Zwei Helfer müssen das Portal anklicken¦Dos ayudantes deben pulsar el portal¦Deux aides doivent cliquer le portail¦도우미 2명이 차원문을 눌러야 합니다
+WARN_MOUNT¦You will be dismounted¦Du steigst dafür ab¦Vas a desmontar¦Vous allez descendre de monture¦탈것에서 내립니다
+WARN_COMBAT¦Not during combat¦Nicht im Kampf¦No en combate¦Pas en combat¦전투 중 사용 불가
+RESULT_DONE¦Paid¦Bezahlt¦Pagado¦Payé¦결제됨
+RESULT_UNPAID¦Not paid¦Nicht bezahlt¦Sin pagar¦Impayé¦미결제
+RESULT_CANCELLED¦Cancelled¦Abgebrochen¦Cancelado¦Annulé¦취소됨
+SUM¦Earned: %s (rides: %d), spent: %s (rides: %d)¦Verdient: %s (Fahrten: %d), ausgegeben: %s (Fahrten: %d)¦Ganado: %s (viajes: %d), gastado: %s (viajes: %d)¦Gagné : %s (courses : %d), dépensé : %s (courses : %d)¦수입 %s (%d회), 지출 %s (%d회)
+UNSAVED¦%d not saved yet¦%d noch nicht gesichert¦%d sin guardar¦%d non enregistrées¦저장 안 됨 %d
+SEG_RIDER¦Rider¦Fahrgast¦Pasajero¦Passager¦승객
+SEG_DRIVER¦Driver¦Fahrer¦Conductor¦Chauffeur¦기사
+SEG_APP¦App¦App¦App¦Appli¦앱
+SET_RIDER¦As a rider¦Als Fahrgast¦Como pasajero¦Comme passager¦손님
+SET_DRIVER¦As a driver¦Als Fahrer¦Como conductor¦Comme chauffeur¦기사
+SET_LOOK¦Look¦Aussehen¦Aspecto¦Apparence¦모양
+SET_SOUND¦Sound¦Töne¦Sonido¦Sons¦소리
+OPT_maxFare¦Price limit¦Höchstpreis¦Precio máximo¦Prix maximum¦최고 가격
+TIP_maxFare¦Drivers above this price are hidden and never booked automatically. Shift-click changes it by 5.¦Teurere Fahrer werden ausgeblendet und nie automatisch gebucht. Umschalt-Klick ändert um 5.¦Los conductores más caros se ocultan y nunca se reservan solos. Mayús-clic cambia de 5 en 5.¦Les chauffeurs plus chers sont masqués et jamais réservés automatiquement. Maj-clic change par 5.¦이 가격을 넘는 기사는 숨기고 자동 예약하지 않습니다. Shift-클릭: 5씩 변경.
+OPT_autoNext¦Ask the next driver¦Nächsten Fahrer fragen¦Preguntar al siguiente¦Demander au suivant¦다음 기사에게 문의
+TIP_autoNext¦If a driver declines or does not answer, the next one in the list is asked.¦Sagt ein Fahrer ab oder antwortet nicht, wird der nächste in der Liste gefragt.¦Si un conductor rechaza o no responde, se pregunta al siguiente.¦Si un chauffeur refuse ou ne répond pas, le suivant est sollicité.¦기사가 거절하거나 응답이 없으면 다음 기사에게 문의합니다.
+OPT_acceptInvite¦Accept driver's invite¦Einladung annehmen¦Aceptar su invitación¦Accepter l'invitation¦기사 초대 자동 수락
+TIP_acceptInvite¦Only the driver you booked. All other invites stay untouched.¦Nur vom gebuchten Fahrer. Alle anderen Einladungen bleiben unberührt.¦Solo la del conductor reservado. Las demás no se tocan.¦Uniquement celle du chauffeur réservé. Les autres restent intactes.¦예약한 기사의 초대만 수락합니다.
+OPT_payReminder¦Payment reminder¦Ans Zahlen erinnern¦Recordar el pago¦Rappel de paiement¦결제 알림
+TIP_payReminder¦At most three reminders, and none once you have paid.¦Höchstens dreimal und nie, wenn du schon gezahlt hast.¦Tres avisos como máximo y ninguno si ya has pagado.¦Trois rappels au plus, aucun une fois payé.¦최대 3번, 결제 후에는 알리지 않습니다.
+OPT_near¦Taxi nearby¦Taxi in der Nähe¦Taxi cercano¦Taxi à proximité¦근처 택시
+TIP_near¦A short note when a Mage or Rogue with an open taxi is about a minute away. Keeps one hidden chat channel open.¦Kurzer Hinweis, wenn ein Magier oder Schurke mit offenem Taxi etwa eine Minute entfernt ist. Hält dafür einen versteckten Chatkanal offen.¦Un aviso cuando un mago o pícaro con taxi abierto está a un minuto. Mantiene abierto un canal oculto.¦Un message quand un mage ou un voleur disponible est à une minute environ. Garde un canal caché ouvert.¦택시를 연 마법사나 도적이 약 1분 거리에 있으면 알려 줍니다. 숨겨진 채널 하나를 사용합니다.
+OPT_reserve¦Shard reserve¦Splitter-Reserve¦Reserva de fragmentos¦Réserve de fragments¦조각 예비량
+TIP_reserve¦The taxi takes a break when you are down to this many Soul Shards.¦Sind nur noch so viele Seelensplitter übrig, macht das Taxi Pause.¦El taxi hace una pausa cuando te quedan estos fragmentos.¦Le taxi se met en pause quand il ne reste que ce nombre de fragments.¦영혼의 조각이 이만큼 남으면 휴식합니다.
+OPT_maxQueue¦Queue length¦Länge der Schlange¦Longitud de la cola¦Longueur de la file¦대기열 길이
+TIP_maxQueue¦How many riders may wait at the same time.¦So viele Fahrgäste dürfen gleichzeitig warten.¦Cuántos pasajeros pueden esperar a la vez.¦Nombre de passagers pouvant attendre.¦동시에 기다릴 수 있는 손님 수입니다.
+OPT_share¦Share per helper¦Anteil je Helfer¦Parte por ayudante¦Part par aide¦도우미 몫
+TIP_share¦Succuber adds up what you owe the two players who click your portal.¦Succuber rechnet aus, was du den Helfern am Portal schuldest.¦Succuber calcula lo que debes a quienes pulsan tu portal.¦Succuber calcule ce que vous devez aux aides du portail.¦차원문을 눌러 준 도우미에게 줄 금액을 계산합니다.
+OPT_friendsFree¦Friends ride free¦Freunde fahren gratis¦Amigos gratis¦Gratuit pour les amis¦친구 무료
+TIP_friendsFree¦Your friends and guild pay nothing in your own taxi. Off unless you turn it on.¦Freunde und Gilde zahlen in deinem Taxi nichts. Aus, bis du es einschaltest.¦Tus amigos y hermandad no pagan en tu taxi. Desactivado por defecto.¦Vos amis et votre guilde ne paient rien dans votre taxi. Désactivé par défaut.¦내 택시에서 친구와 길드원은 무료입니다. 기본값은 꺼짐.
+OPT_friendsFirst¦Friends go first¦Freunde zuerst¦Amigos primero¦Amis d'abord¦친구 먼저
+TIP_friendsFirst¦Your friends and guild move up in your own queue. Off unless you turn it on.¦Freunde und Gilde rücken in deiner Schlange vor. Aus, bis du es einschaltest.¦Tus amigos y hermandad avanzan en tu cola. Desactivado por defecto.¦Vos amis et votre guilde avancent dans votre file. Désactivé par défaut.¦내 대기열에서 친구와 길드원을 앞에 둡니다. 기본값은 꺼짐.
+OPT_pauseInside¦Break in instances¦Pause in Instanzen¦Pausa en instancias¦Pause en instance¦인스턴스에서 휴식
+TIP_pauseInside¦No requests while you are in a dungeon, raid or battleground.¦Keine Anfragen, solange du im Dungeon, Schlachtzug oder Schlachtfeld bist.¦Sin peticiones mientras estás en una mazmorra, banda o campo de batalla.¦Aucune demande tant que vous êtes en donjon, raid ou champ de bataille.¦던전, 공격대, 전장에서는 요청을 받지 않습니다.
+OPT_chatRead¦Requests from chat¦Anfragen aus dem Chat¦Peticiones del chat¦Demandes du chat¦대화 요청 읽기
+TIP_chatRead¦While your taxi is open, Succuber spots riders in chat and whispers. You decide with one click. Off unless you turn it on.¦Bei offenem Taxi erkennt Succuber Fahrgäste im Chat und in Flüsternachrichten. Du entscheidest mit einem Klick. Aus, bis du es einschaltest.¦Con el taxi abierto, Succuber detecta pasajeros en el chat y susurros. Tú decides con un clic. Desactivado por defecto.¦Taxi ouvert, Succuber repère les passagers dans le chat et les chuchotements. Vous décidez d'un clic. Désactivé par défaut.¦택시가 열려 있으면 대화와 귓속말에서 승객을 찾습니다. 클릭으로 결정하세요. 기본값은 꺼짐.
+OPT_greet¦Greeting whisper¦Begrüßung flüstern¦Saludo por susurro¦Message d'accueil¦인사 귓속말
+TIP_greet¦Whispers your text when you click Invite. Riders from chat always get it, so they know the fare.¦Flüstert deinen Text, wenn du auf Einladen klickst. Fahrgäste aus dem Chat bekommen ihn immer, damit sie den Preis kennen.¦Susurra tu texto al pulsar Invitar. Los pasajeros del chat siempre lo reciben para saber el precio.¦Chuchote votre texte quand vous cliquez sur Inviter. Les passagers du chat le reçoivent toujours, pour connaître le prix.¦초대를 누르면 문구를 귓속말로 보냅니다. 대화 승객에게는 요금 안내를 위해 항상 보냅니다.
+GREET_DEFAULT¦Hi {name}, your Succuber is at {place}. Fare: {price}.¦Hallo {name}, dein Succuber steht in {place}. Preis: {price}.¦Hola {name}, tu Succuber está en {place}. Precio: {price}.¦Bonjour {name}, votre Succuber est à {place}. Prix : {price}.¦안녕하세요 {name}님, Succuber가 {place}에 있습니다. 요금: {price}.
+GREET_HINT¦Your own text¦Dein eigener Text¦Tu propio texto¦Votre propre texte¦직접 쓰기
+GREET_HOW¦Fills in {name}, {place} and {price}. Preview:¦Setzt {name}, {place} und {price} ein. Vorschau:¦Rellena {name}, {place} y {price}. Vista previa:¦Remplace {name}, {place} et {price}. Aperçu :¦{name}, {place}, {price}를 채웁니다. 미리보기:
+OPT_scale¦Window size¦Fenstergröße¦Tamaño¦Taille¦창 크기
+TIP_scale¦Size of the main window.¦Größe des Hauptfensters.¦Tamaño de la ventana principal.¦Taille de la fenêtre principale.¦기본 창의 크기입니다.
+OPT_motion¦Animations¦Animationen¦Animaciones¦Animations¦움직임 효과
+TIP_motion¦Running meter digits and sliding messages.¦Laufende Zahlen im Taxameter und einfahrende Meldungen.¦Cifras del taxímetro y avisos animados.¦Chiffres défilants et messages animés.¦미터기 숫자와 알림 움직임입니다.
+OPT_minimap¦Minimap button¦Knopf an der Minikarte¦Botón del minimapa¦Bouton de minicarte¦미니맵 버튼
+TIP_minimap¦The entry in the game's addon menu always stays.¦Der Eintrag im Addon-Menü des Spiels bleibt immer.¦La entrada del menú de addons siempre queda.¦L'entrée du menu des addons reste toujours.¦게임 애드온 메뉴 항목은 항상 남습니다.
+OPT_mapPins¦Taxis on the world map¦Taxis auf der Weltkarte¦Taxis en el mapa¦Taxis sur la carte¦세계 지도에 택시 표시
+TIP_mapPins¦Shows where someone offers summons. Click a taxi to book there.¦Zeigt, wo jemand beschwört. Ein Klick auf das Taxi bucht dorthin.¦Muestra dónde invocan. Haz clic en un taxi para reservar.¦Montre où l'on invoque. Cliquez sur un taxi pour réserver.¦소환 가능한 곳을 표시합니다. 택시를 누르면 예약합니다.
+OPT_soundOn¦Sounds¦Töne¦Sonidos¦Sons¦소리
+TIP_soundOn¦Plays for new riders, replies and payments.¦Bei neuen Fahrgästen, Antworten und Zahlungen.¦Con nuevos pasajeros, respuestas y pagos.¦Nouveaux passagers, réponses et paiements.¦새 손님, 응답, 결제 때 재생합니다.
+OPT_sound¦Signal¦Signal¦Señal¦Signal¦알림음
+TIP_sound¦Each click plays the sound.¦Jeder Klick spielt den Ton ab.¦Cada clic reproduce el sonido.¦Chaque clic joue le son.¦누를 때마다 소리를 들려줍니다.
+SOUND_HORN¦Horn¦Hupe¦Bocina¦Klaxon¦경적
+SOUND_BELL¦Bell¦Klingel¦Timbre¦Sonnette¦벨
+SOUND_TILL¦Till¦Kasse¦Caja¦Caisse¦금전함
+SOUND_PING¦Ping¦Ping¦Ping¦Ping¦핑
+SOUND_GONG¦Gong¦Gong¦Gong¦Gong¦징
+SOUND_ALARM¦Alarm¦Wecker¦Alarma¦Alarme¦알람
+FAIR¦Order: your favourites, right place, free, cheaper, shorter queue, then a random draw. No VIPs, no name lists.¦Reihenfolge: deine Favoriten, richtiger Ort, frei, günstiger, kürzere Schlange, dann das Los. Keine VIPs, keine Namenslisten.¦Orden: tus favoritos, lugar exacto, libre, más barato, menos cola y luego sorteo. Sin VIP ni listas de nombres.¦Ordre : vos favoris, bon lieu, libre, moins cher, file plus courte, puis tirage au sort. Ni VIP, ni liste de noms.¦순서: 내 즐겨찾기, 정확한 장소, 대기 중, 낮은 가격, 짧은 대기열, 추첨. VIP도 명단도 없습니다.
+REPORT_COPY¦Copy with Ctrl+C and paste it on CurseForge¦Mit Strg+C kopieren und bei CurseForge einfügen¦Copia con Ctrl+C y pégalo en CurseForge¦Copiez avec Ctrl+C et collez sur CurseForge¦Ctrl+C로 복사해 CurseForge에 붙여넣으세요
+MINIMAP_TIP¦Left-click: book. Right-click: drive.¦Linksklick: buchen. Rechtsklick: fahren.¦Clic izquierdo: reservar. Clic derecho: conducir.¦Clic gauche : réserver. Clic droit : conduire.¦좌클릭: 예약. 우클릭: 운전.
+PIN_TIP¦Drivers: %d, from %s¦Fahrer: %d, ab %s¦Conductores: %d, desde %s¦Chauffeurs : %d, dès %s¦기사 %d명, %s부터
+HELP¦/suc opens the window. /suc <place>, /suc sos [place], /suc cancel, /suc drive, /suc report¦/suc öffnet das Fenster. /suc <Ort>, /suc sos [Ort], /suc cancel, /suc drive, /suc report¦/suc abre la ventana. /suc <lugar>, /suc sos [lugar], /suc cancel, /suc drive, /suc report¦/suc ouvre la fenêtre. /suc <lieu>, /suc sos [lieu], /suc cancel, /suc drive, /suc report¦/suc 창 열기. /suc <장소>, /suc sos [장소], /suc cancel, /suc drive, /suc report
+TOAST_NEW¦%s wants a ride for %s¦%s möchte für %s mitfahren¦%s quiere un viaje por %s¦%s veut une course pour %s¦%s 님이 %s에 호출했습니다
+TOAST_COUNTER¦%s asks for %s. Accept?¦%s verlangt %s. Annehmen?¦%s pide %s. ¿Aceptas?¦%s demande %s. D'accord ?¦%s: %s 요구. 수락할까요?
+TOAST_NEAR¦%s is close by: %s¦%s ist ganz in der Nähe: %s¦%s está cerca: %s¦%s est tout près : %s¦%s 근처에 있음: %s
+TOAST_CHAT¦%s asks in chat: %s¦%s fragt im Chat: %s¦%s pide en el chat: %s¦%s demande dans le chat : %s¦%s 대화 요청: %s
+TOAST_INSIDE¦The taxi is on a break while you are in an instance.¦In der Instanz macht das Taxi Pause.¦El taxi descansa mientras estás en una instancia.¦Le taxi est en pause tant que vous êtes en instance.¦인스턴스 안에서는 택시가 휴식합니다.
+TOAST_CANCELLED¦%s cancelled the ride¦%s hat die Fahrt abgesagt¦%s ha cancelado el viaje¦%s a annulé la course¦%s 님이 호출을 취소했습니다
+TOAST_UNPAID¦%s left without paying¦%s ist gegangen, ohne zu zahlen¦%s se ha ido sin pagar¦%s est parti sans payer¦%s 님이 결제하지 않고 떠났습니다
+TOAST_HELPER_PAID¦%s says: paid %s to %s¦%s sagt: %s an %s gezahlt¦%s dice: pagó %s a %s¦%s dit : %s payés à %s¦%s: %s를 %s에게 냈다고 합니다
+NO_SHARDS¦No Soul Shard. Your taxi opens by itself once you have one.¦Kein Seelensplitter. Dein Taxi öffnet von selbst, sobald du einen hast.¦Sin fragmentos de alma. Tu taxi abrirá solo cuando tengas uno.¦Aucun fragment d'âme. Votre taxi ouvrira dès que vous en aurez un.¦영혼의 조각이 없습니다. 하나라도 생기면 택시가 자동으로 열립니다.
+TOAST_SHARDS¦Your Soul Shard reserve is reached. The taxi is on a break.¦Deine Splitter-Reserve ist erreicht. Das Taxi macht Pause.¦Has llegado a tu reserva de fragmentos. El taxi hace una pausa.¦Réserve de fragments atteinte. Le taxi est en pause.¦영혼의 조각 예비량에 도달해 택시가 휴식합니다.
+TOAST_UNSAVED¦%d rides are not saved yet. The game saves when you reload.¦%d Fahrten sind noch nicht gesichert. Das Spiel sichert beim Neuladen.¦%d viajes sin guardar. El juego guarda al recargar.¦%d courses non enregistrées. Le jeu enregistre au rechargement.¦%d회 기록이 저장되지 않았습니다. 다시 불러오면 저장됩니다.
+TOAST_PAY¦You still owe %s %s¦Du schuldest %s noch %s¦Aún debes a %s %s¦Vous devez encore à %s %s¦%s 님에게 아직 %s를 내야 합니다
+TRADE_HOW¦Type %s into the trade window. The game lets no addon do that for you.¦Trag %s ins Handelsfenster ein. Das Spiel erlaubt es keinem Addon.¦Escribe %s en la ventana de comercio. El juego no deja que lo haga un addon.¦Saisissez %s dans la fenêtre d'échange. Le jeu l'interdit aux addons.¦거래 창에 %s를 입력하세요. 애드온은 대신 입력할 수 없습니다.

@@ -1,0 +1,13 @@
+# Nur lokal
+privat/
+AGENTS.md
+CLAUDE.md
+reference/
+build/
+dist/
+.release/
+.tools/
+node_modules/
+__pycache__/
+.env
+*.log

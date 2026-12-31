@@ -1,0 +1,46 @@
+## Interface: 16001
+## Title: |cfff6b90aSuccuber|r
+## Notes: Book a Warlock summon, portal, food or lockpicking like a taxi. /suc
+## Notes-deDE: Beschwörung, Portal, Essen oder Schlösserknacken buchen wie ein Taxi. /suc
+## Notes-esES: Reserva invocaciones, portales, comida o cerrajería como un taxi. /suc
+## Notes-frFR: Réservez invocation, portail, nourriture ou crochetage comme un taxi. /suc
+## Notes-koKR: 소환, 차원문, 음식, 자물쇠 따기를 택시처럼 예약하세요. /suc
+## Author: S1ckn3z
+## Version: 1.0.0
+## X-License: All Rights Reserved
+## IconTexture: Interface\AddOns\Succuber\Art\icon.tga
+## SavedVariables: SuccuberDB, SuccuberLog
+
+Core.lua
+Locales\enUS.lua
+Locales\deDE.lua
+Locales\esES.lua
+Locales\frFR.lua
+Locales\koKR.lua
+Data\Places.lua
+Places.lua
+Rank.lua
+Net\Wire.lua
+Net\Outbox.lua
+Net\Channels.lua
+Directory.lua
+Block.lua
+History.lua
+Trade.lua
+Rider.lua
+Driver.lua
+Net\Messages.lua
+Chat.lua
+Meter.lua
+UI\Theme.lua
+UI\Toast.lua
+UI\Window.lua
+UI\Book.lua
+UI\Drive.lua
+UI\History.lua
+UI\Settings.lua
+Near.lua
+Minimap.lua
+WorldMap.lua
+Api.lua
+Dev.lua
