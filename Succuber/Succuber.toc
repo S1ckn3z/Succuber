@@ -6,7 +6,7 @@
 ## Notes-frFR: Réservez invocation, portail, nourriture ou crochetage comme un taxi. /suc
 ## Notes-koKR: 소환, 차원문, 음식, 자물쇠 따기를 택시처럼 예약하세요. /suc
 ## Author: S1ckn3z
-## Version: 1.0.0
+## Version: 1.0.1
 ## X-License: All Rights Reserved
 ## IconTexture: Interface\AddOns\Succuber\Art\icon.tga
 ## SavedVariables: SuccuberDB, SuccuberLog

@@ -215,7 +215,7 @@ ns.Locale("koKR", {
 	SOUND_GONG = "징",
 	SOUND_ALARM = "알람",
 	FAIR = "순서: 내 즐겨찾기, 정확한 장소, 대기 중, 낮은 가격, 짧은 대기열, 추첨. VIP도 명단도 없습니다.",
-	REPORT_COPY = "Ctrl+C로 복사해 CurseForge에 붙여넣으세요",
+	REPORT_COPY = "Ctrl+C로 복사해 CurseForge나 GitHub에 붙여넣으세요",
 	MINIMAP_TIP = "좌클릭: 예약. 우클릭: 운전.",
 	PIN_TIP = "기사 %d명, %s부터",
 	HELP = "/suc 창 열기. /suc <장소>, /suc sos [장소], /suc cancel, /suc drive, /suc report",

@@ -1,7 +1,7 @@
 -- Foundation: events, protected values, settings, names, money.
 local ADDON, ns = ...
 
-ns.VERSION = "1.0.0"
+ns.VERSION = "1.0.1"
 ns.ADDON = ADDON
 ns.GOLD = 10000
 

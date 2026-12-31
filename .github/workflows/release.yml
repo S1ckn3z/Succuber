@@ -34,3 +34,22 @@ jobs:
           CURSEFORGE_PROJECT: ${{ vars.CURSEFORGE_PROJECT }}
           DRY_RUN: ${{ github.ref_type != 'tag' && '1' || '' }}
         run: sh tools/upload.sh
+
+  # A job of its own, so running it again does not upload to CurseForge a second time.
+  github:
+    if: github.ref_type == 'tag'
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: GitHub release with the same package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 tools/release.py
+          awk -v h="## ${GITHUB_REF_NAME#v}" '$0 == h { on = 1; next } /^## / { on = 0 } on' CHANGELOG.md > notes.md
+          gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --verify-tag --title "Succuber ${GITHUB_REF_NAME#v}" --notes-file notes.md
+          gh release upload "$GITHUB_REF_NAME" dist/*.zip --clobber

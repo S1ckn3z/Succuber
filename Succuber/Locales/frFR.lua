@@ -215,7 +215,7 @@ ns.Locale("frFR", {
 	SOUND_GONG = "Gong",
 	SOUND_ALARM = "Alarme",
 	FAIR = "Ordre : vos favoris, bon lieu, libre, moins cher, file plus courte, puis tirage au sort. Ni VIP, ni liste de noms.",
-	REPORT_COPY = "Copiez avec Ctrl+C et collez sur CurseForge",
+	REPORT_COPY = "Copiez avec Ctrl+C, collez sur CurseForge ou GitHub",
 	MINIMAP_TIP = "Clic gauche : réserver. Clic droit : conduire.",
 	PIN_TIP = "Chauffeurs : %d, dès %s",
 	HELP = "/suc ouvre la fenêtre. /suc <lieu>, /suc sos [lieu], /suc cancel, /suc drive, /suc report",

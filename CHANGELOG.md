@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1
+
+- Bug reports from `/suc report` can now also go to GitHub, where the full source code is available.
+- Comments in the code are now in English, so more people can read and check it.
+
 ## 1.0.0
 
 First public version.

@@ -67,7 +67,7 @@ Every push runs the same tests on GitHub, plus two checks against the WoW Foreve
 ### Release
 
 1. Raise the version in `Succuber/Core.lua` and `Succuber/Succuber.toc`, and add a section to `CHANGELOG.md`.
-2. Push a matching tag, for example `v1.0.1`. GitHub checks the addon, builds the package and uploads it to CurseForge.
+2. Push a matching tag, for example `v1.0.1`. GitHub checks the addon, builds the package, uploads it to CurseForge and adds a GitHub release.
 
 ## License
 
