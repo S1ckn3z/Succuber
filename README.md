@@ -6,7 +6,8 @@ An addon for World of Warcraft Forever. Book Warlock summons, Mage portals, food
 
 - **Install:** get it from [CurseForge](https://www.curseforge.com/wow/addons/succuber). The `Succuber` folder here also contains a developer log that the release leaves out.
 - **Open:** `/suc` or the taxi cap on the minimap.
-- **Found a bug?** Type `/suc report`, copy the text and post it as a comment on CurseForge.
+- **Found a bug?** Type `/suc report`, copy the text and [open an issue](https://github.com/S1ckn3z/Succuber/issues/new/choose) or leave a comment on CurseForge.
+- **Want to help?** See [CONTRIBUTING.md](CONTRIBUTING.md).
 - **What changed:** see [CHANGELOG.md](CHANGELOG.md).
 
 Languages: English, German, Spanish, French and Korean.

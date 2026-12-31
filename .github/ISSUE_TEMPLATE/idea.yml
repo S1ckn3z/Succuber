@@ -1,0 +1,14 @@
+name: Idea or translation
+description: Suggest a feature or correct a text
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like?
+      description: For a feature, describe the situation in which you miss it. For a text, give the language, the current text and your correction.
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: Paid spots, VIP lists and anything else that moves a driver up the list will not be added.
