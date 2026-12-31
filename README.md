@@ -32,6 +32,11 @@ sh tools/check.sh         # lint, tests, and text widths in all languages
 python tools/release.py   # builds dist/Succuber-<version>.zip
 ```
 
+### Release
+
+1. Raise the version in `Succuber/Core.lua` and `Succuber/Succuber.toc`, and add a section to `CHANGELOG.md`.
+2. Push a matching tag, for example `v1.0.1`. GitHub checks the addon, builds the package and uploads it to CurseForge.
+
 ## License
 
 All rights reserved, see [LICENSE](LICENSE). The Saira Condensed font is under the SIL Open Font License 1.1.
